@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b32">
+  <meta name="description" content="Dashboard do diagnóstico de dependência digital da Máquina de Resultados.">
+  <title>Seu Diagnóstico Digital | Máquina de Resultados</title>
+  <style>
+    :root{--navy:#102b32;--navy2:#173b43;--lime:#d5ff6f;--paper:#f4f4ed;--ink:#162d32;--muted:#607276;--line:#d9e1dc;--white:#fff;--orange:#fa775e;--serif:Georgia,'Times New Roman',serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}a{color:inherit}.wrap{width:min(1000px,calc(100% - 36px));margin:auto}.top{padding:20px 0;background:var(--navy);color:#fff}.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font-weight:750}.brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:50% 50% 50% 4px;background:var(--lime);color:var(--navy);font-size:18px}.brand small{display:block;color:#b8c9c9;font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}.hero{padding:55px 0 48px;background:var(--navy);color:#fff}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;font-weight:750;color:var(--lime)}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.12}.hero h1{max-width:720px;margin:12px 0;font-size:clamp(36px,5vw,58px)}.hero p{max-width:700px;margin:0;color:#c5d3d1}.score-grid{display:grid;grid-template-columns:240px 1fr;gap:31px;align-items:center;margin-top:34px}.score-card{display:grid;place-items:center;min-height:205px;border:1px solid #ffffff30;background:#ffffff08}.ring{display:grid;place-items:center;width:148px;height:148px;border:9px solid #59bba0;border-radius:50%;background:var(--navy2)}.ring strong{display:block;font:52px/1 var(--serif);color:#fff;text-align:center}.ring small{display:block;color:#c8d6d2;text-align:center;font-size:11px}.scale-wrap{margin:12px 0 8px}.scale-labels{display:flex;justify-content:space-between;color:#bdccca;font-size:11px}.meter{position:relative;height:10px;margin:12px 0 8px;border-radius:20px;background:linear-gradient(90deg,#fa775e,#e8bf63,#52c295)}.marker{position:absolute;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;background:var(--navy);box-shadow:0 1px 6px #0005}.category{display:inline-flex;align-items:center;gap:8px;margin-top:7px;padding:7px 11px;border:1px solid #ffffff3a;border-radius:30px;color:#fff;font-size:12px;font-weight:700}.category i{width:8px;height:8px;border-radius:50%;background:var(--orange)}.category.medium i{background:#e8bf63}.category.good i{background:#52c295}.score-copy{color:#d0dcda;font-size:14px}.content{padding:49px 0 65px}.section-heading{margin:0 0 18px;font-size:33px}.answer-list{display:grid;gap:10px}.answer-row{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;padding:16px 18px;border:1px solid var(--line);background:var(--white)}.answer-row p{margin:0;font-size:14px;font-weight:650}.answer-pill{min-width:122px;padding:6px 11px;border-radius:20px;text-align:center;background:#e1eee8;color:#267454;font-size:12px;font-weight:750}.answer-pill.partial{background:#fbf0cf;color:#835c11}.answer-pill.no{background:#fbe4df;color:#9b4331}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 19px;border:0;border-radius:3px;background:var(--navy);color:#fff;font:700 14px var(--sans);text-decoration:none;cursor:pointer}.btn.primary{background:var(--lime);color:var(--navy)}.privacy{margin:20px 0 0;padding:13px 16px;border-left:3px solid #e8bf63;background:#fff7e3;color:#64552e;font-size:12px}.notice{display:none;max-width:720px;margin:70px auto;padding:40px;background:#fff;text-align:center}.notice.show{display:block}.notice h1{font-size:36px}.notice p{color:var(--muted)}.footer{padding:23px 0;background:var(--navy);color:#c5d3d1;font-size:12px}.footer a{color:#fff}
+    @media(max-width:650px){.hero{padding:40px 0}.score-grid{grid-template-columns:1fr;gap:18px}.score-card{min-height:175px}.ring{width:130px;height:130px}.hero h1{font-size:40px}.content{padding:39px 0 50px}.section-heading{font-size:28px}.answer-row{grid-template-columns:1fr;gap:8px}.answer-pill{justify-self:start}.actions .btn{width:100%}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap"><a class="brand" href="./" aria-label="Máquina de Resultados"><span class="brand-mark">↗</span><span>Máquina de Resultados<small>Estratégia e crescimento</small></span></a></div></header>
+  <main id="dashboard" hidden>
+    <section class="hero"><div class="wrap"><span class="eyebrow">Seu diagnóstico digital</span><h1 id="headline">Índice de autonomia digital</h1><p>Este resultado resume suas respostas às oito perguntas sobre canais, base de contatos, CRM, campanhas e mensuração.</p><div class="score-grid"><div class="score-card"><div class="ring"><div><strong id="score">0</strong><small>de 100 pontos</small></div></div></div><div><div class="scale-wrap"><div class="scale-labels"><span>Maior dependência</span><span>Mais autonomia</span></div><div class="meter" role="progressbar" aria-label="Índice de autonomia digital" aria-valuemin="0" aria-valuemax="100"><i class="marker" id="marker"></i></div></div><span class="category" id="category"><i></i><span id="category-text"></span></span><p class="score-copy" id="summary"></p></div></div></div></section>
+    <section class="content"><div class="wrap"><h2 class="section-heading">Suas respostas</h2><div class="answer-list" id="answer-list"></div><div class="actions"><button class="btn primary" id="copy-link" type="button">Copiar link deste resultado</button><a class="btn" href="./#diagnostico">Refazer diagnóstico</a></div><p class="privacy">Este link carrega as respostas do diagnóstico no parâmetro <code>r</code>. Ele não inclui nome, e-mail, empresa ou cargo. Quem tiver o link poderá ver as respostas; evite acrescentar informações identificáveis ao endereço.</p><p class="privacy">Esta autoavaliação é educativa e não substitui uma auditoria técnica. A pergunta sobre reconstruir a audiência registra se você conhece esse custo, mas o índice não calcula um valor financeiro.</p></div></section>
+  </main>
+  <section class="notice" id="invalid"><span class="eyebrow">Link incompleto</span><h1>Não encontramos as respostas deste diagnóstico.</h1><p>Abra a página inicial, responda às oito perguntas e o resultado será carregado neste dashboard.</p><a class="btn primary" href="./#diagnostico">Fazer o diagnóstico</a></section>
+  <footer class="footer"><div class="wrap">© Máquina de Resultados · <a href="https://maquinaderesultados.com.br/politica-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></div></footer>
+  <script>
+    const questions=[
+      'Se sua principal rede social fosse bloqueada amanhã, você conseguiria continuar prospectando?',
+      'Sua empresa possui uma base consolidada de nomes, e-mails e telefones?',
+      'Você consegue exportar e recuperar os dados comerciais da sua operação?',
+      'Seu site possui um CRM integrado?',
+      'Sua equipe consegue criar landing pages e campanhas com autonomia?',
+      'Você consegue realizar campanhas de e-mail marketing e WhatsApp para os públicos adequados?',
+      'Você sabe quantas oportunidades comerciais seu site gera mensalmente?',
+      'Você sabe quanto custaria reconstruir sua audiência se perdesse suas redes sociais?'
+    ];
+    const labels={S:'Sim',P:'Parcialmente',N:'Não'};
+    const code=new URLSearchParams(location.search).get('r')||'';
+    if(!/^[SPN]{8}$/.test(code)){document.querySelector('#invalid').classList.add('show')}
+    else{
+      const score=Math.round([...code].reduce((sum,value)=>sum+(value==='S'?12.5:value==='P'?6.25:0),0));
+      const config=score<40?{name:'Dependência digital alta',copy:'Sua empresa pode estar exposta a mudanças nos canais e plataformas que sustentam a prospecção e o relacionamento. Organizar dados próprios, CRM e mensuração pode reduzir essa dependência.',klass:'high'}:score<70?{name:'Autonomia em construção',copy:'Sua empresa já controla parte da operação digital. O próximo avanço está em ligar os canais, dados e campanhas para ganhar continuidade e previsibilidade.',klass:'medium'}:{name:'Boa autonomia digital',copy:'Suas respostas indicam uma base própria mais estruturada. Preserve essa autonomia com rotinas de exportação, medição e diversificação de canais.',klass:'good'};
+      document.querySelector('#dashboard').hidden=false;
+      document.querySelector('#score').textContent=String(score);
+      document.querySelector('#headline').textContent=config.name;
+      document.querySelector('#summary').textContent=config.copy;
+      document.querySelector('#category-text').textContent=config.name;
+      document.querySelector('#category').classList.add(config.klass);
+      document.querySelector('#marker').style.left=`${score}%`;
+      document.querySelector('.meter').setAttribute('aria-valuenow',String(score));
+      document.querySelector('#answer-list').innerHTML=questions.map((question,index)=>{const answer=code[index];const klass=answer==='P'?'partial':answer==='N'?'no':'';return `<article class="answer-row"><p><span style="color:#22957f">${String(index+1).padStart(2,'0')}.</span> ${question}</p><span class="answer-pill ${klass}">${labels[answer]}</span></article>`}).join('');
+      document.querySelector('#copy-link').addEventListener('click',async()=>{const button=document.querySelector('#copy-link');try{await navigator.clipboard.writeText(location.href);button.textContent='Link copiado'}catch(_){button.textContent='Selecione e copie a URL do navegador'}});
+    }
+  </script>
+</body>
+</html>
+
