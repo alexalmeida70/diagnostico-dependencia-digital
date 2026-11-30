@@ -1,20 +1,35 @@
 # Diagnóstico de Dependência Digital
 
-LP estática em `index.html`, independente do site do Espaço Ana Carvalho. O índice tem oito respostas com pesos iguais: **Sim = 12,5**, **Parcialmente = 6,25**, **Não = 0**. Assim, quanto menor o índice de autonomia digital, maior a dependência indicada. Faixas: 0–39 alta, 40–69 em construção, 70–100 boa autonomia.
+LP e dashboard estáticos para avaliar a autonomia digital da empresa. O repositório publica no domínio [diagnostico-dependencia-digital.maquinaderesultados.com.br](https://diagnostico-dependencia-digital.maquinaderesultados.com.br).
 
-## Estado da integração
+## Fluxo atual
 
-O formulário front-end está pronto para chamar um endpoint HTTPS configurado em `CONFIG.submitEndpoint`. O valor está vazio de propósito; sem o backend, não ocorre envio nem armazenamento dos dados. A página nunca deve receber credenciais do WordPress, FluentCRM, Drop Studio ou do provedor de e-mail.
+1. `index.html` apresenta as oito perguntas e recolhe nome, e-mail, empresa e cargo antes de abrir o resultado.
+2. O formulário não envia nem persiste dados. Os campos de contato são usados apenas localmente nesta demonstração.
+3. A navegação abre `dashboard.html?r=SSPN...`, com exatamente oito códigos: `S` = Sim, `P` = Parcialmente, `N` = Não.
+4. O dashboard recalcula o índice a partir das respostas e exibe a pontuação e cada resposta. A URL não contém nome, e-mail, empresa ou cargo.
 
-O endpoint deve validar campos e consentimento, aplicar limites contra abuso, gravar/upsert no FluentCRM usando `empresa_nome` e `cargo`, associar a etiqueta `lp_diagnostico_dependencia_digital`, registrar pontuação e respostas e enviar dois e-mails: o resumo ao endereço informado e uma cópia interna para `alex@maquinaderesultados.com.br`. Os dados enviados pelo navegador incluem `source` e `source_tag`; o servidor deve validar esses valores e controlar a etiqueta, sem confiar cegamente no cliente. Deve preservar o status de inscrição existente e não incluir o contato automaticamente na newsletter.
+O índice mede autonomia: **Sim = 12,5**, **Parcialmente = 6,25**, **Não = 0**. Faixas: 0–39 dependência alta, 40–69 autonomia em construção, 70–100 boa autonomia. Quanto menor a pontuação, maior a necessidade de reduzir a dependência digital.
 
-O endpoint fornecido (`/wp-json/dsf/v1/mcp`) é de protocolo MCP; não é um endpoint de submissão de formulário. Não o configure diretamente como `submitEndpoint`. É necessário um endpoint de servidor suportado pelo site/Drop Studio (ou outra função backend com credenciais guardadas no servidor). Não foi possível confirmar documentação pública ou um contrato de escrita do Drop Studio a partir do link informado.
+Exemplo de link de resultado: `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/dashboard.html?r=SPNSSPPN`. Qualquer pessoa com o link consegue ver as oito respostas; não compartilhe dados identificáveis junto dele.
 
-## Publicação
+## Envio futuro por e-mail e FluentCRM
 
-Este diretório foi criado dentro de um workspace que contém o site de reflexologia da Ana e aponta para `reflexologia.anamanicure.com.br`. Não sobrescreva a raiz nem publique este diagnóstico nesse domínio. Publique o diretório em repositório próprio da Máquina de Resultados e configure a hospedagem para `diagnostico-dependencia-digital/` como raiz. A conexão GitHub disponível lista repositórios e grava arquivos em repositórios existentes, mas não oferece criação de repositório.
+Para ativar o envio depois, será necessário um endpoint HTTPS de servidor entre a LP e o FluentCRM, além de um provedor de saída de e-mail SMTP ou API. O endpoint deverá:
 
-## Privacidade e resultado
+- validar nome, e-mail, empresa, cargo, consentimento e as oito respostas;
+- registrar ou atualizar o contato no FluentCRM, guardar as respostas e o índice, e aplicar a tag `lp_diagnostico_dependencia_digital`;
+- preservar o status de inscrição existente e não inscrever automaticamente na newsletter;
+- gerar o link absoluto do dashboard com o parâmetro `r` e enviar esse link, sem PDF, à pessoa e a `alex@maquinaderesultados.com.br`;
+- aplicar proteção contra abuso e guardar credenciais somente em variáveis de ambiente/segredos do servidor.
 
-A página pede consentimento explícito e liga à política de privacidade do site da Máquina de Resultados. Confirme que essa política cobre diagnóstico, pontuação e compartilhamento interno antes da operação. A pergunta sobre custo de reconstrução é tratada como autopercepção: o índice não inventa nem estima um valor financeiro.
+Também serão necessários domínio de remetente verificado e os registros de autenticação de e-mail (SPF/DKIM; DMARC recomendado). O endereço MCP do Drop Studio (`/wp-json/dsf/v1/mcp`) é um endpoint para ferramentas MCP, não um destino de submissão pública do navegador; não o coloque em `index.html`.
+
+## Domínio
+
+O CNAME raiz `CNAME` aponta para `diagnostico-dependencia-digital.maquinaderesultados.com.br`. No GitHub Pages, o domínio personalizado já foi salvo; a validação DNS e a emissão de certificado HTTPS podem levar algum tempo. Ative **Enforce HTTPS** quando o GitHub habilitar a opção.
+
+## Privacidade
+
+O parâmetro `r` contém somente os oito códigos de resposta, sem dados de contato. Mesmo assim, qualquer pessoa com a URL pode abrir o resultado. A pergunta sobre o custo de reconstrução é uma autopercepção: o dashboard não inventa nem estima um valor financeiro.
 
