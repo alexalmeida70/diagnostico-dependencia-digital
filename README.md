@@ -1,35 +1,42 @@
 # Diagnóstico de Dependência Digital
 
-LP e dashboard estáticos para avaliar a autonomia digital da empresa. O repositório publica no domínio [diagnostico-dependencia-digital.maquinaderesultados.com.br](https://diagnostico-dependencia-digital.maquinaderesultados.com.br).
+LP e dashboard personalizados para o Grupo MR. Produção: https://diagnostico-dependencia-digital.maquinaderesultados.com.br
 
-## Fluxo atual
+## Fluxo
 
-1. `index.html` apresenta as oito perguntas e recolhe nome, e-mail, empresa e cargo antes de abrir o resultado.
-2. O formulário não envia nem persiste dados. Os campos de contato são usados apenas localmente nesta demonstração.
-3. A navegação abre `dashboard.html?r=SSPN...`, com exatamente oito códigos: `S` = Sim, `P` = Parcialmente, `N` = Não.
-4. O dashboard recalcula o índice a partir das respostas e exibe a pontuação e cada resposta. A URL não contém nome, e-mail, empresa ou cargo.
+1. A pessoa responde às oito perguntas e informa nome, e-mail, empresa e cargo.
+2. O formulário requer consentimento para processar e enviar o diagnóstico. Marketing tem consentimento separado e opcional.
+3. `api/submit.js` calcula o índice, grava o registro no Supabase, registra ou atualiza o contato no FluentCRM e envia o resultado via Postmark ao lead com cópia para o endereço proprietário.
+4. O e-mail leva a `dashboard.html#id=…&t=…`. O fragmento não é enviado ao servidor na requisição da página. O navegador envia o token no corpo de POST a `api/report.js`; somente o hash fica guardado no banco.
+5. 0–39 = Dependência digital alta; 40–69 = Autonomia em construção; 70–100 = Boa autonomia. Quanto menor o índice, maior a dependência.
 
-O índice mede autonomia: **Sim = 12,5**, **Parcialmente = 6,25**, **Não = 0**. Faixas: 0–39 dependência alta, 40–69 autonomia em construção, 70–100 boa autonomia. Quanto menor a pontuação, maior a necessidade de reduzir a dependência digital.
+O dashboard é um link privado portador de acesso. Compartilhe somente com pessoas autorizadas.
 
-Exemplo de link de resultado: `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/dashboard.html?r=SPNSSPPN`. Qualquer pessoa com o link consegue ver as oito respostas; não compartilhe dados identificáveis junto dele.
+## Variáveis no Vercel
 
-## Envio futuro por e-mail e FluentCRM
+Configurar em Project Settings → Environment Variables, nos ambientes utilizados:
 
-Para ativar o envio depois, será necessário um endpoint HTTPS de servidor entre a LP e o FluentCRM, além de um provedor de saída de e-mail SMTP ou API. O endpoint deverá:
+- `SUPABASE_URL`: URL do projeto Supabase.
+- `SUPABASE_SECRET_KEY`: chave secreta do projeto; nunca colocar no navegador.
+- `POSTMARK_SERVER_TOKEN`: token do servidor Postmark.
+- `POSTMARK_FROM`: remetente verificado, por exemplo `Alex Almeida <alex@maquinaderesultados.com.br>`.
+- `OWNER_EMAIL`: endereço para receber cópia interna.
+- `FLUENTCRM_BASE_URL`: API REST FluentCRM no WordPress.
+- `FLUENTCRM_USERNAME` e `FLUENTCRM_APP_PASSWORD`: usuário WordPress e senha de aplicação revogável.
+- `PUBLIC_ORIGIN`: domínio público de produção.
+- `VERCEL_PREVIEW_ORIGIN`: origem de Preview, se habilitada.
 
-- validar nome, e-mail, empresa, cargo, consentimento e as oito respostas;
-- registrar ou atualizar o contato no FluentCRM, guardar as respostas e o índice, e aplicar a tag `lp_diagnostico_dependencia_digital`;
-- preservar o status de inscrição existente e não inscrever automaticamente na newsletter;
-- gerar o link absoluto do dashboard com o parâmetro `r` e enviar esse link, sem PDF, à pessoa e a `alex@maquinaderesultados.com.br`;
-- aplicar proteção contra abuso e guardar credenciais somente em variáveis de ambiente/segredos do servidor.
+O código aplica as tags FluentCRM 16 (`Diagnóstico`) e 169 (`Diagnóstico Dependência Digital`) e preenche `empresa_nome` e `cargo`. Contatos sem opt-in entram como transacionais. Em contatos existentes, o status é preservado, inclusive quando já cancelaram a inscrição ou foram marcados como bounce.
 
-Também serão necessários domínio de remetente verificado e os registros de autenticação de e-mail (SPF/DKIM; DMARC recomendado). O endereço MCP do Drop Studio (`/wp-json/dsf/v1/mcp`) é um endpoint para ferramentas MCP, não um destino de submissão pública do navegador; não o coloque em `index.html`.
+## Banco de dados
 
-## Domínio
+A migração está em `supabase/migrations/202611300001_digital_dependence_diagnostics.sql`. O acesso público e de usuários autenticados é revogado; apenas a chave secreta do servidor consulta e grava diagnósticos.
 
-O arquivo raiz `CNAME` contém `diagnostico-dependencia-digital.maquinaderesultados.com.br`. O domínio está salvo e validado no GitHub Pages, e **Enforce HTTPS** está ativo. O site público está em `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/`.
+## Identidade visual
 
-## Privacidade
+Logotipos aprovados, paleta e proveniência estão em `assets/BRAND.md`. Anton e Manrope são distribuídas com licença SIL Open Font License 1.1 em `assets/fonts/OFL-Anton.txt` e `assets/fonts/OFL-Manrope.txt`.
 
-O parâmetro `r` contém somente os oito códigos de resposta, sem dados de contato. Mesmo assim, qualquer pessoa com a URL pode abrir o resultado. A pergunta sobre o custo de reconstrução é uma autopercepção: o dashboard não inventa nem estima um valor financeiro.
+## Deploy
+
+A Vercel serve os arquivos HTML e as funções Node.js da pasta `api/`. Dados persistentes ficam no Supabase. Nunca incluir chaves, senhas ou registros pessoais no Git.
 
