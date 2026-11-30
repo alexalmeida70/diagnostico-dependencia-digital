@@ -27,7 +27,7 @@ Também serão necessários domínio de remetente verificado e os registros de a
 
 ## Domínio
 
-O CNAME raiz `CNAME` aponta para `diagnostico-dependencia-digital.maquinaderesultados.com.br`. No GitHub Pages, o domínio personalizado já foi salvo; a validação DNS e a emissão de certificado HTTPS podem levar algum tempo. Ative **Enforce HTTPS** quando o GitHub habilitar a opção.
+O arquivo raiz `CNAME` contém `diagnostico-dependencia-digital.maquinaderesultados.com.br`. O domínio está salvo e validado no GitHub Pages, e **Enforce HTTPS** está ativo. O site público está em `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/`.
 
 ## Privacidade
 
