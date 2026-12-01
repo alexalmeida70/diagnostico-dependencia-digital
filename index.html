@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+  <script>(()=>{const auth=new URLSearchParams(location.hash.slice(1));if(['invite','recovery'].includes(auth.get('type'))&&auth.has('access_token'))location.replace('/admin.html'+location.hash)})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
