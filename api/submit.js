@@ -47,7 +47,7 @@ async function renderLanding(req, res) {
   if (!templateResponse.ok) return respond(res, 502, { error: 'Não foi possível carregar a página inicial.' });
   let html = await templateResponse.text();
   const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const image = settings.og_image_mime ? origin + '/api/admin-data?asset=og-image' : origin + '/assets/grupo-mr-horizontal-escuro-500.webp';
+  const image = settings.og_image_mime ? origin + '/api/admin-data?asset=og-image' : origin + '/assets/og-diagnostico.png';
   html = html.replaceAll('__MR_SITE_NAME__', esc(settings.site_name)).replaceAll('__MR_SEO_TITLE__', esc(settings.seo_title)).replaceAll('__MR_SEO_DESCRIPTION__', esc(settings.seo_description)).replaceAll('__MR_OG_IMAGE__', esc(image));
   const scripts=[];
   if (/^GTM-[A-Z0-9]{4,16}$/.test(settings.gtm_id||'')) scripts.push(`<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','${settings.gtm_id}');</script>`);
