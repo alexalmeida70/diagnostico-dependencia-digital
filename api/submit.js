@@ -12,6 +12,19 @@ const questions = [
   'Você sabe quanto custaria reconstruir sua audiência se perdesse suas redes sociais?'
 ];
 
+function isValidEmail(value) {
+  const email = String(value || '').trim().toLowerCase();
+  const at = email.lastIndexOf('@');
+  if (!email || email.length > 254 || at < 1 || at > 64) return false;
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..') || domain.length > 253) return false;
+  const labels = domain.split('.');
+  const localPattern = /^[a-z0-9!#$%&'*+/=?^_.~-]+$/i;
+  const labelPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+  return localPattern.test(local) && labels.length > 1 && labels.every(label => labelPattern.test(label)) && /^(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/i.test(labels.at(-1));
+}
+
 function band(score) {
   if (score < 40) return 'Dependência digital alta';
   if (score < 70) return 'Autonomia em construção';
@@ -35,11 +48,11 @@ module.exports = async function handler(req, res) {
   const body = typeof req.body === 'object' && req.body ? req.body : {};
   if (body.website) return respond(res, 200, { ok: true }); // honeypot
 
-  const { name, email, company, role, answers, consent, marketingOptIn } = body;
-  if (![name, email, company, role].every(v => typeof v === 'string' && v.trim()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Array.isArray(answers) || answers.length !== 8 || !answers.every(a => Object.hasOwn(answerValues, a)) || consent !== true) {
+  const { name, email, phone, company, role, answers, consent, marketingOptIn } = body;
+  if (![name, email, phone, company, role].every(v => typeof v === 'string' && v.trim()) || !isValidEmail(email) || !/^\+[1-9]\d{7,14}$/.test(String(phone || '')) || !Array.isArray(answers) || answers.length !== 8 || !answers.every(a => Object.hasOwn(answerValues, a)) || consent !== true) {
     return respond(res, 400, { error: 'Confira os dados e responda às oito perguntas.' });
   }
-  if ([name, email, company, role].some(v => v.length > 254)) return respond(res, 400, { error: 'Um ou mais campos excedem o tamanho permitido.' });
+  if ([name, email, company, role].some(v => v.length > 254) || String(phone).length > 16) return respond(res, 400, { error: 'Um ou mais campos excedem o tamanho permitido.' });
 
   const score = Math.round(answers.reduce((total, answer) => total + answerValues[answer] * 6.25, 0));
   const diagnosticId = crypto.randomUUID();
@@ -47,7 +60,7 @@ module.exports = async function handler(req, res) {
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const createdAt = new Date().toISOString();
   const row = {
-    id: diagnosticId, name: name.trim(), email: email.trim().toLowerCase(), company: company.trim(),
+    id: diagnosticId, name: name.trim(), email: email.trim().toLowerCase(), phone: String(phone), company: company.trim(),
     job_title: role.trim(), answers, score, score_band: band(score), report_token_hash: tokenHash,
     consent_at: createdAt, marketing_opt_in: marketingOptIn === true,
     marketing_consent_at: marketingOptIn === true ? createdAt : null,

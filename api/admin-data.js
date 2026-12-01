@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
   const perPage = 25;
   const search = String(req.query?.q || '').trim().replace(/[^\p{L}\p{N}\s@._+-]/gu, '').slice(0, 80);
   const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
-  url.searchParams.set('select', 'id,created_at,name,email,company,job_title,answers,score,score_band,marketing_opt_in,source,crm_sync_status,fluentcrm_contact_id,crm_synced_at,crm_sync_error');
+  url.searchParams.set('select', 'id,created_at,name,email,phone,company,job_title,answers,score,score_band,marketing_opt_in,source,crm_sync_status,fluentcrm_contact_id,crm_synced_at,crm_sync_error');
   url.searchParams.set('order', 'created_at.desc');
   url.searchParams.set('limit', String(perPage));
   url.searchParams.set('offset', String((page - 1) * perPage));

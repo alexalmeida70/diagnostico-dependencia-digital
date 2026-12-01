@@ -60,11 +60,11 @@ async function syncOne(row, auth, base, crmHeaders) {
     email,
     first_name: firstName,
     last_name: names.join(' '),
+    phone: String(row.phone || ''),
     custom_values: {
       empresa_nome: String(row.company || '').trim(),
       cargo: String(row.job_title || '').trim()
-    },
-    attach_tags: CRM_TAG_IDS
+    }
   };
 
   const existing = await lookupContact(base, crmHeaders, email);
@@ -75,13 +75,13 @@ async function syncOne(row, auth, base, crmHeaders) {
   }
 
   const save = existing
-    ? await fetch(`${base}/subscribers/${existing.id}`, { method: 'PUT', headers: crmHeaders, body: JSON.stringify(payload) })
-    : await fetch(`${base}/subscribers`, { method: 'POST', headers: crmHeaders, body: JSON.stringify(payload) });
+    ? await fetch(`${base}/subscribers/${existing.id}`, { method: 'PUT', headers: crmHeaders, body: JSON.stringify({ subscriber: { ...payload, attach_tags: CRM_TAG_IDS } }) })
+    : await fetch(`${base}/subscribers`, { method: 'POST', headers: crmHeaders, body: JSON.stringify({ ...payload, tags: CRM_TAG_IDS }) });
 
   if (!save.ok) throw new Error(`O FluentCRM recusou a sincronização (HTTP ${save.status}).`);
 
   const saved = await save.json().catch(() => ({}));
-  let contactId = Number(saved?.subscriber?.id || saved?.data?.subscriber?.id || saved?.data?.id || saved?.id || existing?.id || 0);
+  let contactId = Number(saved?.contact?.id || saved?.subscriber?.id || saved?.data?.subscriber?.id || saved?.data?.contact?.id || saved?.data?.id || saved?.id || existing?.id || 0);
   if (!Number.isSafeInteger(contactId) || contactId <= 0) {
     const confirmed = await lookupContact(base, crmHeaders, email);
     contactId = Number(confirmed?.id || 0);
@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
   if (required.some(key => !process.env[key])) return respond(res, 503, { error: 'A conexão segura com o FluentCRM ainda não está configurada.' });
 
   const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
-  url.searchParams.set('select', 'id,name,email,company,job_title,marketing_opt_in,crm_sync_status');
+  url.searchParams.set('select', 'id,name,email,phone,company,job_title,marketing_opt_in,crm_sync_status');
   url.searchParams.set('id', `in.(${ids.join(',')})`);
 
   try {
