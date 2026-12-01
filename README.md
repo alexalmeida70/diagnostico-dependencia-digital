@@ -20,6 +20,10 @@ O acesso é restrito ao e-mail `maquinaderesultados@proton.me`. Para ativar a co
 
 As sessões usam cookies `HttpOnly`, `Secure` e `SameSite=Strict`; a tabela continua bloqueada para `anon` e `authenticated` no Supabase e só é consultada pelo servidor após validar o e-mail autorizado.
 
+## E-mails de autenticação via Postmark
+
+Os resultados do diagnóstico já são enviados por `api/submit.js` pela API do Postmark ao participante, com cópia para `OWNER_EMAIL`. Para enviar também convites e redefinições de senha do Supabase pelo Postmark, o endpoint preparado é `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/api/supabase-auth-email`. No Supabase, configure Authentication → Auth Hooks → Add hook → Send Email → HTTPS, informe essa URL e habilite o hook. O segredo deve ser o mesmo valor gerado no Supabase e armazenado como `SUPABASE_AUTH_HOOK_SECRET` no ambiente Production do Vercel. O hook não deve ser habilitado até confirmar que a função de produção está pronta.
+
 ## Variáveis no Vercel
 
 Configurar em Project Settings → Environment Variables, nos ambientes utilizados:
@@ -27,6 +31,7 @@ Configurar em Project Settings → Environment Variables, nos ambientes utilizad
 - `SUPABASE_URL`: URL do projeto Supabase.
 - `SUPABASE_SECRET_KEY`: chave secreta do projeto; nunca colocar no navegador.
 - `POSTMARK_SERVER_TOKEN`: token do servidor Postmark.
+- `SUPABASE_AUTH_HOOK_SECRET`: segredo assinado gerado na configuração do Send Email Hook do Supabase; manter como variável sensível.
 - `POSTMARK_FROM`: remetente verificado, por exemplo `Alex Almeida <alex@maquinaderesultados.com.br>`.
 - `OWNER_EMAIL`: endereço para receber cópia interna.
 - `FLUENTCRM_BASE_URL`: API REST FluentCRM no WordPress.
