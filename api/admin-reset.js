@@ -6,11 +6,14 @@ module.exports = async function handler(req, res) {
   const settings = config();
   if (!settings || !process.env.PUBLIC_ORIGIN) return respond(res, 503, { error: 'A recuperação de senha ainda não está configurada.' });
   const { email } = req.body || {};
-  if (typeof email !== 'string' || email.trim().toLowerCase() !== ADMIN_EMAIL) {
-    return respond(res, 200, { ok: true, message: 'Se a conta existir, enviaremos as instruções para o e-mail autorizado.' });
+  if (typeof email !== 'string' || !email.trim()) {
+    return respond(res, 400, { error: 'Informe o e-mail da conta administrativa.' });
+  }
+  if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+    return respond(res, 403, { error: 'Este painel só permite recuperar a senha do e-mail administrador autorizado.' });
   }
   try {
-    const redirect = process.env.PUBLIC_ORIGIN.replace(/\/$/, '');
+    const redirect = 'https://diagnostico-dependencia-digital.maquinaderesultados.com.br/admin.html';
     const response = await fetch(`${settings.base}/auth/v1/recover?redirect_to=${encodeURIComponent(redirect)}`, {
       method: 'POST',
       headers: { apikey: settings.key, 'Content-Type': 'application/json', Accept: 'application/json' },
