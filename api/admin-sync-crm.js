@@ -6,6 +6,7 @@ const {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CRM_TAG_IDS = [16, 169]; // Diagnóstico + Diagnóstico Dependência Digital
+const CRM_LIST_IDS = [1]; // Newsletter MR
 
 function dbHeaders(auth, extra = {}) {
   return {
@@ -89,8 +90,8 @@ async function syncOne(row, auth, base, crmHeaders) {
   }
 
   const save = existing
-    ? await fetch(`${base}/subscribers/${existing.id}`, { method: 'PUT', headers: crmHeaders, body: JSON.stringify({ subscriber: { ...payload, attach_tags: CRM_TAG_IDS } }) })
-    : await fetch(`${base}/subscribers`, { method: 'POST', headers: crmHeaders, body: JSON.stringify({ ...payload, tags: CRM_TAG_IDS }) });
+    ? await fetch(`${base}/subscribers/${existing.id}`, { method: 'PUT', headers: crmHeaders, body: JSON.stringify({ subscriber: { ...payload, attach_tags: CRM_TAG_IDS, attach_lists: CRM_LIST_IDS } }) })
+    : await fetch(`${base}/subscribers`, { method: 'POST', headers: crmHeaders, body: JSON.stringify({ ...payload, tags: CRM_TAG_IDS, lists: CRM_LIST_IDS }) });
 
   if (!save.ok) throw new Error(`O FluentCRM recusou a sincronização (HTTP ${save.status}).`);
 
