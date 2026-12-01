@@ -1,5 +1,5 @@
 const crypto = require('node:crypto');
-const { renderGroupMrTransactionalEmail } = require('../email-templates/group-mr-transactional/renderer');
+const { createReportToken, hashReportToken, buildReportUrl, sendDiagnosticEmail } = require('../lib/diagnostic-email');
 
 const answerValues = { yes: 2, partial: 1, no: 0 };
 
@@ -46,8 +46,8 @@ module.exports = async function handler(req, res) {
 
   const score = Math.round(answers.reduce((total, answer) => total + answerValues[answer] * 6.25, 0));
   const diagnosticId = crypto.randomUUID();
-  const token = crypto.randomBytes(32).toString('base64url');
-  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const token = createReportToken();
+  const tokenHash = hashReportToken(token);
   const createdAt = new Date().toISOString();
   const row = {
     id: diagnosticId, name: name.trim(), email: email.trim().toLowerCase(), phone: String(phone), company: company.trim(),
@@ -67,35 +67,8 @@ module.exports = async function handler(req, res) {
   }
 
 
-  const reportUrl = `${process.env.PUBLIC_ORIGIN.replace(/\/$/, '')}/dashboard.html#id=${encodeURIComponent(diagnosticId)}&t=${encodeURIComponent(token)}`;
-  const { html, text } = renderGroupMrTransactionalEmail({
-    preheader: `Seu índice de autonomia digital: ${score}/100.`,
-    recipientName: row.name,
-    eyebrow: 'DIAGNÓSTICO DE AUTONOMIA DIGITAL',
-    title: 'Seu índice de autonomia digital:',
-    accentText: `${score}/100`,
-    badge: band(score),
-    paragraphs: [
-      'Quanto menor o índice, maior a dependência de plataformas e terceiros.',
-      'No dashboard, você pode consultar o resultado completo e os próximos pontos de atenção.'
-    ],
-    primaryAction: { label: 'Abrir meu dashboard', url: reportUrl },
-    booking: {
-      title: 'Quer conversar sobre os próximos passos?',
-      description: 'Se fizer sentido, podemos conversar sobre as oportunidades do diagnóstico e como avançar.',
-      label: 'Agendar um bate-papo sem compromisso com Alex Almeida',
-      url: 'https://maquinaderesultados.com.br/agendamento/'
-    },
-    footerNotice: 'Este diagnóstico é educativo e não substitui uma auditoria técnica. O link é privado; compartilhe somente com quem deve ver as respostas.',
-    signatureClosing: 'Um abraço,',
-    signatureName: 'Alex Almeida',
-    signatureRole: 'Presidente do Grupo MR | Máquina de Resultados'
-  });
-
-  const emailResult = await fetch('https://api.postmarkapp.com/email', {
-    method: 'POST', headers: { 'X-Postmark-Server-Token': process.env.POSTMARK_SERVER_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ From: process.env.POSTMARK_FROM, To: row.email, Cc: process.env.OWNER_EMAIL, Subject: `Seu diagnóstico de dependência digital: ${score}/100`, HtmlBody: html, TextBody: text, MessageStream: 'outbound' })
-  });
+  const reportUrl = buildReportUrl(diagnosticId, token);
+  const emailResult = await sendDiagnosticEmail(row, reportUrl);
   if (!emailResult.ok) {
     console.error('Postmark send failed:', emailResult.status);
     return respond(res, 202, { ok: true, dashboardUrl: reportUrl, notice: 'O resultado está salvo, mas o envio de e-mail está temporariamente indisponível. Use o botão para abrir o dashboard.' });

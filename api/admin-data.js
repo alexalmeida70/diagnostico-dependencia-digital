@@ -1,8 +1,82 @@
 const { respond, allowedOrigin, requireAdmin } = require('../lib/admin-auth');
+const { createReportToken, hashReportToken, buildReportUrl, sendDiagnosticEmail } = require('../lib/diagnostic-email');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 const PHONE = /^\+[1-9]\d{7,14}$/;
+
+async function updateReportTokenHash(auth, id, tokenHash) {
+  const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
+  url.searchParams.set('id', 'eq.' + id);
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      apikey: auth.key,
+      Authorization: 'Bearer ' + auth.key,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ report_token_hash: tokenHash })
+  });
+  return response.ok;
+}
+
+async function resendDiagnostics(body, auth, res) {
+  const ids = Array.isArray(body.ids) ? [...new Set(body.ids)] : [];
+  if (!ids.length || ids.length > 25 || ids.some(id => typeof id !== 'string' || !UUID.test(id))) {
+    return respond(res, 400, { error: 'Selecione até 25 diagnósticos válidos para reenviar.' });
+  }
+  const required = ['POSTMARK_SERVER_TOKEN', 'POSTMARK_FROM', 'OWNER_EMAIL', 'PUBLIC_ORIGIN'];
+  if (required.some(key => !process.env[key])) return respond(res, 503, { error: 'O envio transacional ainda não está configurado.' });
+
+  const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
+  url.searchParams.set('select', 'id,name,email,score,score_band,report_token_hash');
+  url.searchParams.set('id', 'in.(' + ids.join(',') + ')');
+  try {
+    const response = await fetch(url, {
+      headers: { apikey: auth.key, Authorization: 'Bearer ' + auth.key, Accept: 'application/json' }
+    });
+    if (!response.ok) return respond(res, 502, { error: 'Não foi possível carregar os diagnósticos selecionados.' });
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length !== ids.length) return respond(res, 404, { error: 'Um ou mais diagnósticos selecionados não foram encontrados.' });
+
+    const results = [];
+    for (const row of rows) {
+      const email = String(row.email || '').trim().toLowerCase();
+      if (!EMAIL.test(email)) {
+        results.push({ id: row.id, status: 'error', message: 'O e-mail salvo no diagnóstico não é válido.' });
+        continue;
+      }
+      const oldHash = row.report_token_hash ?? null;
+      let tokenUpdated = false;
+      try {
+        const token = createReportToken();
+        const tokenHash = hashReportToken(token);
+        const saved = await updateReportTokenHash(auth, row.id, tokenHash);
+        if (!saved) throw new Error('Não foi possível preparar um novo link do dashboard.');
+        tokenUpdated = true;
+        row.email = email;
+        const delivery = await sendDiagnosticEmail(row, buildReportUrl(row.id, token));
+        if (!delivery.ok) throw new Error('O Postmark não aceitou o e-mail.');
+        results.push({ id: row.id, status: 'sent' });
+      } catch (error) {
+        let restored = !tokenUpdated;
+        if (tokenUpdated) {
+          try { restored = await updateReportTokenHash(auth, row.id, oldHash); } catch { restored = false; }
+        }
+        results.push({
+          id: row.id,
+          status: 'error',
+          message: restored ? (error.message || 'O e-mail não foi enviado; o link anterior foi mantido.') : 'O e-mail não foi enviado e não foi possível restaurar o link anterior.'
+        });
+      }
+    }
+    return respond(res, 200, { ok: results.every(result => result.status === 'sent'), results });
+  } catch {
+    return respond(res, 502, { error: 'Não foi possível conectar ao banco ou ao serviço de e-mail.' });
+  }
+}
+
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, private');
@@ -13,6 +87,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'POST') {
     const body = typeof req.body === 'object' && req.body ? req.body : {};
+    if (body.action === 'resend_diagnostics') return resendDiagnostics(body, auth, res);
     const id = typeof body.id === 'string' ? body.id.trim() : '';
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
