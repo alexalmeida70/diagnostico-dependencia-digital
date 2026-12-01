@@ -94,13 +94,9 @@
       let storedAuthSession=null;
       if(authType==='invite'||authType==='recovery'||authType==='signup'){
         try{
-          for(let index=0;index<localStorage.length;index++){
-            const key=localStorage.key(index);
-            if(!key||!key.startsWith('sb-')||!key.endsWith('-auth-token'))continue;
-            const stored=JSON.parse(localStorage.getItem(key)||'{}');
-            const session=stored.currentSession||stored;
-            if(session.access_token&&session.refresh_token){storedAuthSession=session;break}
-          }
+          const stored=JSON.parse(localStorage.getItem('sb-fhsglmclazqtuogrnyre-auth-token')||'{}');
+          const session=stored.currentSession||stored;
+          if(session.access_token&&session.refresh_token)storedAuthSession=session;
         }catch{}
       }
       const inviteAccess=authParam('access_token')||storedAuthSession?.access_token;
