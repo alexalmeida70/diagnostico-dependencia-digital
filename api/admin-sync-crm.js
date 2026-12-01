@@ -31,6 +31,14 @@ async function lookupContact(base, headers, email) {
   return findExactContact(await response.json().catch(() => ({})), email);
 }
 
+async function lookupContactById(base, headers, contactId) {
+  const response = await fetch(`${base}/subscribers/${encodeURIComponent(contactId)}`, { headers });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Busca no FluentCRM falhou (HTTP ${response.status}).`);
+  const data = await response.json().catch(() => ({}));
+  return data?.subscriber || data?.contact || data?.data?.subscriber || data?.data?.contact || null;
+}
+
 async function updateDiagnostic(auth, id, fields) {
   const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
   url.searchParams.set('id', `eq.${id}`);
@@ -54,20 +62,26 @@ function crmSyncError(error) {
 
 async function syncOne(row, auth, base, crmHeaders) {
   const email = String(row.email || '').trim().toLowerCase();
+  const phone = String(row.phone || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('O e-mail do registro precisa ser corrigido antes da sincronização.');
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('Adicione um WhatsApp válido no formato internacional antes da sincronização.');
   const names = String(row.name || '').trim().split(/\s+/).filter(Boolean);
   const firstName = names.shift() || '';
   const payload = {
     email,
     first_name: firstName,
     last_name: names.join(' '),
-    phone: String(row.phone || ''),
+    phone,
     custom_values: {
       empresa_nome: String(row.company || '').trim(),
       cargo: String(row.job_title || '').trim()
     }
   };
 
-  const existing = await lookupContact(base, crmHeaders, email);
+  const storedContactId = Number(row.fluentcrm_contact_id || 0);
+  const existing = Number.isSafeInteger(storedContactId) && storedContactId > 0
+    ? (await lookupContactById(base, crmHeaders, storedContactId)) || await lookupContact(base, crmHeaders, email)
+    : await lookupContact(base, crmHeaders, email);
   if (!existing) {
     payload.status = row.marketing_opt_in === true ? 'subscribed' : 'transactional';
   } else if (row.marketing_opt_in === true && !['unsubscribed', 'bounced', 'complained', 'spammed'].includes(existing.status)) {
@@ -106,15 +120,16 @@ module.exports = async function handler(req, res) {
   if (!auth) return res.headersSent ? undefined : respond(res, 401, { error: 'Faça login para acessar os diagnósticos.' });
 
   const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids)] : [];
-  if (!ids.length || ids.length > 25 || ids.some(id => typeof id !== 'string' || !UUID.test(id))) {
-    return respond(res, 400, { error: 'Selecione de 1 a 25 diagnósticos válidos.' });
+  const resyncIds = Array.isArray(req.body?.resyncIds) ? [...new Set(req.body.resyncIds)] : [];
+  if (!ids.length || ids.length > 25 || ids.some(id => typeof id !== 'string' || !UUID.test(id)) || resyncIds.some(id => typeof id !== 'string' || !UUID.test(id) || !ids.includes(id))) {
+    return respond(res, 400, { error: 'Selecione até 25 diagnósticos válidos para sincronizar.' });
   }
 
   const required = ['FLUENTCRM_BASE_URL', 'FLUENTCRM_USERNAME', 'FLUENTCRM_APP_PASSWORD'];
   if (required.some(key => !process.env[key])) return respond(res, 503, { error: 'A conexão segura com o FluentCRM ainda não está configurada.' });
 
   const url = new URL('/rest/v1/digital_dependence_diagnostics', auth.base);
-  url.searchParams.set('select', 'id,name,email,phone,company,job_title,marketing_opt_in,crm_sync_status');
+  url.searchParams.set('select', 'id,name,email,phone,company,job_title,marketing_opt_in,crm_sync_status,fluentcrm_contact_id');
   url.searchParams.set('id', `in.(${ids.join(',')})`);
 
   try {
@@ -126,7 +141,7 @@ module.exports = async function handler(req, res) {
     const rows = await response.json();
     if (!Array.isArray(rows) || rows.length !== ids.length) return respond(res, 404, { error: 'Um ou mais diagnósticos selecionados não foram encontrados.' });
 
-    const pendingRows = rows.filter(row => row.crm_sync_status !== 'synced');
+    const pendingRows = rows.filter(row => row.crm_sync_status !== 'synced' || resyncIds.includes(row.id));
     const emailCounts = new Map();
     for (const row of pendingRows) {
       const email = String(row.email || '').trim().toLowerCase();
@@ -144,7 +159,7 @@ module.exports = async function handler(req, res) {
     };
     const results = [];
     for (const row of rows) {
-      if (row.crm_sync_status === 'synced') {
+      if (row.crm_sync_status === 'synced' && !resyncIds.includes(row.id)) {
         results.push({ id: row.id, status: 'already_synced' });
         continue;
       }
