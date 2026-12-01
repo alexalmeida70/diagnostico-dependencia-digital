@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
     marketing_consent_at: marketingOptIn === true ? createdAt : null,
     source: 'LP Diagnóstico Dependência Digital'
   };
-  const required = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'POSTMARK_SERVER_TOKEN', 'POSTMARK_FROM', 'OWNER_EMAIL', 'FLUENTCRM_BASE_URL', 'FLUENTCRM_USERNAME', 'FLUENTCRM_APP_PASSWORD', 'PUBLIC_ORIGIN'];
+  const required = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'POSTMARK_SERVER_TOKEN', 'POSTMARK_FROM', 'OWNER_EMAIL', 'PUBLIC_ORIGIN'];
   if (required.some(key => !process.env[key])) return respond(res, 503, { error: 'A integração ainda está sendo configurada. Tente novamente em instantes.' });
 
   const supabaseHeaders = { apikey: process.env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
@@ -63,27 +63,6 @@ module.exports = async function handler(req, res) {
     return respond(res, 502, { error: 'Não foi possível salvar o diagnóstico. Tente novamente.' });
   }
 
-  let crmSync = false;
-  try {
-    const base = process.env.FLUENTCRM_BASE_URL.replace(/\/$/, '');
-    const auth = `Basic ${Buffer.from(`${process.env.FLUENTCRM_USERNAME}:${process.env.FLUENTCRM_APP_PASSWORD}`).toString('base64')}`;
-    const crmHeaders = { Authorization: auth, 'Content-Type': 'application/json', Accept: 'application/json' };
-    const search = await fetch(`${base}/subscribers?search=${encodeURIComponent(row.email)}&per_page=20`, { headers: crmHeaders });
-    if (!search.ok) throw new Error(`CRM lookup ${search.status}`);
-    const searchData = await search.json();
-    const candidates = searchData.subscribers?.data || searchData.subscribers || searchData.data || [];
-    const existing = Array.isArray(candidates) ? candidates.find(c => (c.email || '').toLowerCase() === row.email) : null;
-    const firstName = row.name.trim().split(/\s+/)[0];
-    const lastName = row.name.trim().split(/\s+/).slice(1).join(' ');
-    const payload = { email: row.email, first_name: firstName, last_name: lastName, custom_values: { empresa_nome: row.company, cargo: row.job_title }, attach_tags: [16, 169] };
-    if (!existing) payload.status = marketingOptIn === true ? 'subscribed' : 'transactional';
-    else if (marketingOptIn === true && !['unsubscribed', 'bounced'].includes(existing.status)) payload.status = 'subscribed';
-    const save = existing
-      ? await fetch(`${base}/subscribers/${existing.id}`, { method: 'PUT', headers: crmHeaders, body: JSON.stringify(payload) })
-      : await fetch(`${base}/subscribers`, { method: 'POST', headers: crmHeaders, body: JSON.stringify(payload) });
-    if (!save.ok) throw new Error(`CRM save ${save.status}`);
-    crmSync = true;
-  } catch (error) { console.error('FluentCRM sync failed:', error.message); }
 
   const reportUrl = `${process.env.PUBLIC_ORIGIN.replace(/\/$/, '')}/dashboard.html#id=${encodeURIComponent(diagnosticId)}&t=${encodeURIComponent(token)}`;
   const answerRows = questions.map((question, index) => `<tr><td style="padding:10px;border-bottom:1px solid #ddd">${escapeHtml(question)}</td><td style="padding:10px;border-bottom:1px solid #ddd"><strong>${{ yes: 'Sim', partial: 'Parcialmente', no: 'Não' }[answers[index]]}</strong></td></tr>`).join('');
@@ -96,6 +75,6 @@ module.exports = async function handler(req, res) {
     console.error('Postmark send failed:', emailResult.status);
     return respond(res, 202, { ok: true, dashboardUrl: reportUrl, notice: 'O resultado está salvo, mas o envio de e-mail está temporariamente indisponível. Use o botão para abrir o dashboard.' });
   }
-  return respond(res, 200, { ok: true, dashboardUrl: reportUrl, crmSynced: crmSync });
+  return respond(res, 200, { ok: true, dashboardUrl: reportUrl });
 };
 
