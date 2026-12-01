@@ -24,6 +24,24 @@
     .forgot-password{display:block;margin:8px 0 0 auto;padding:2px 0;border:0;background:transparent;color:#e3c58a;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
     .forgot-password:hover{color:#f0d495}
     .forgot-password:disabled{opacity:.6;cursor:wait}
+  
+    .admin-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .admin-nav .quiet[aria-current="page"]{border-color:#c89d4f;color:#edcf8e;background:#c89d4f16}
+    .seo-view{padding-top:24px}
+    .seo-panel{padding:24px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 90% 0%,#c89d4f12,transparent 48%),linear-gradient(145deg,#171613,#11100e)}
+    .seo-panel h2{margin:8px 0 5px;font-size:26px}.seo-panel>p{margin:0 0 20px;font-size:12px}
+    .seo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+    .seo-grid .field{margin:9px 0 13px}
+    .seo-grid .field input,.seo-grid .field textarea{width:100%;padding:11px 13px;border:1px solid #ffffff27;border-radius:9px;background:#10100e;color:var(--ink)}
+    .seo-grid .field input{height:44px}.seo-grid .field textarea{min-height:92px;resize:vertical}
+    .seo-wide{grid-column:1/-1}
+    .og-upload{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:15px;padding:14px;border:1px solid #ffffff20;border-radius:10px;background:#0f0e0c}
+    .og-preview{width:190px;aspect-ratio:1200/630;object-fit:cover;border:1px solid #ffffff25;border-radius:7px;background:#201e19}
+    .og-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.og-controls input{max-width:100%;height:auto!important;padding:8px!important}
+    .seo-note{margin:14px 0 18px;padding:11px 13px;border-left:2px solid var(--gold);background:#c89d4f12;color:#aaa397;font-size:11px}
+    .seo-footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.seo-footer .primary{width:auto;min-width:190px}
+    @media(max-width:680px){.admin-nav{width:100%;justify-content:space-between}.admin-nav .quiet{flex:1}.seo-panel{padding:18px}.seo-grid{grid-template-columns:1fr}.seo-wide{grid-column:auto}.og-upload{grid-template-columns:1fr}.og-preview{width:100%}.seo-footer .primary{width:100%}}
+
   </style>
 </head>
 <body>
@@ -54,7 +72,7 @@
       </form>
     </section>
     <section id="dashboard-view" class="dashboard" hidden>
-      <div class="dash-head"><div><span class="eyebrow">Registros do formulário</span><h1>Diagnósticos recebidos</h1><p id="updated-label">Dados carregados com acesso seguro.</p></div><button class="quiet" id="logout-button" type="button">Sair da conta</button></div>
+      <div class="dash-head"><div><span class="eyebrow">Registros do formulário</span><h1>Diagnósticos recebidos</h1><p id="updated-label">Dados carregados com acesso seguro.</p></div><nav class="admin-nav" aria-label="Seções administrativas"><button class="quiet" id="show-dashboard" type="button" aria-current="page">Controle de vendas</button><button class="quiet" id="show-seo" type="button">SEO &amp; Rastreamento</button><button class="quiet" id="logout-button" type="button">Sair da conta</button></nav></div>
       <div class="stats" aria-label="Resumo dos registros"><article class="stat"><small>Registros encontrados</small><b id="total-count">—</b></article><article class="stat"><small>Página atual</small><b id="page-count">—</b></article><article class="stat"><small>Último envio</small><b id="latest-date">—</b></article></div>
       <div class="toolbar"><form class="search" id="search-form"><input id="search-input" type="search" placeholder="Buscar por nome, e-mail ou empresa" aria-label="Buscar diagnósticos"><button class="secondary" type="submit">Buscar</button></form><div class="toolbar-actions"><span id="results-label" class="results-label"></span><button class="secondary sync-button" id="sync-selected" type="button" disabled title="Selecione diagnósticos para sincronizar"><span>SYNC</span><span class="sync-count" id="selection-count">0</span></button><button class="secondary resend-button" id="resend-selected" type="button" disabled title="Reenviar o diagnóstico para os selecionados"><span>Reenviar diagnóstico</span><span class="sync-count" id="resend-selection-count">0</span></button></div></div><p class="action-message" id="action-message" role="status" aria-live="polite"></p>
       <div class="table-wrap"><table><thead><tr><th class="selection-head"><input id="select-page" type="checkbox" aria-label="Selecionar diagnósticos para sincronizar ou re-sincronizar" title="Selecionar diagnósticos"></th><th>Data</th><th>Contato</th><th>Empresa</th><th>Cargo</th><th>Resultado</th><th title="Sincronização manual com o FluentCRM">CRM</th><th>Respostas</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -94,6 +112,28 @@
       <nav class="pagination" aria-label="Paginação"><button class="quiet" id="previous-page" type="button">← Anterior</button><span id="pagination-label"></span><button class="quiet" id="next-page" type="button">Próxima →</button></nav>
       <details class="password-panel"><summary>Alterar senha do painel</summary><form class="password-body" id="password-form"><div class="password-grid"><div class="field"><label for="current-password">Senha atual</label><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">Nova senha</label><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" required></div></div><button class="primary" type="submit">Atualizar senha</button><span class="password-message" id="password-message" role="status" aria-live="polite"></span></form></details>
     </section>
+
+    <section id="seo-view" class="dashboard seo-view" hidden>
+      <div class="dash-head"><div><span class="eyebrow">Configuração do site</span><h1>SEO &amp; Rastreamento</h1><p>Gerencie como a página aparece ao compartilhar e conecte suas ferramentas de análise.</p></div><button class="quiet" id="back-dashboard" type="button">← Controle de vendas</button></div>
+      <section class="seo-panel">
+        <span class="eyebrow">Metadados públicos</span><h2>Identidade e compartilhamento</h2>
+        <p>Os dados abaixo atualizam o título, a descrição e a imagem compartilhada da página inicial.</p>
+        <form id="seo-form">
+          <div class="seo-grid">
+            <div class="field"><label for="site-name">Nome do site</label><input id="site-name" name="site_name" maxlength="120" required></div>
+            <div class="field"><label for="seo-title">Título SEO (page title)</label><input id="seo-title" name="seo_title" maxlength="180" required></div>
+            <div class="field seo-wide"><label for="seo-description">Descrição SEO (meta description)</label><textarea id="seo-description" name="seo_description" maxlength="320" required></textarea></div>
+            <div class="field seo-wide"><label>Imagem destacada (OG:image)</label><div class="og-upload"><img class="og-preview" id="og-preview" src="/assets/grupo-mr-horizontal-escuro-500.webp" alt="Prévia da imagem de compartilhamento"><div class="og-controls"><input id="og-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Carregar imagem destacada"><button class="quiet" id="remove-og" type="button">Usar imagem padrão</button></div></div></div>
+            <div class="field"><label for="gtm-id">Google Tag Manager (GTM-XXXX)</label><input id="gtm-id" name="gtm_id" maxlength="32" placeholder="GTM-XXXXXXX"></div>
+            <div class="field"><label for="ga4-id">Google Analytics 4 (G-XXXX)</label><input id="ga4-id" name="ga4_id" maxlength="32" placeholder="G-XXXXXXXXXX"></div>
+            <div class="field"><label for="meta-pixel-id">Meta / Facebook Pixel ID</label><input id="meta-pixel-id" name="meta_pixel_id" maxlength="32" inputmode="numeric"></div>
+            <div class="field"><label for="clarity-id">Microsoft Clarity ID</label><input id="clarity-id" name="clarity_id" maxlength="32"></div>
+          </div>
+          <p class="seo-note">Os identificadores de rastreamento são públicos e serão incluídos no código da página. Não cole chaves secretas, senhas ou tokens nesses campos.</p>
+          <div class="seo-footer"><button class="primary" id="save-seo" type="submit">Salvar configurações →</button><span class="message" id="seo-message" role="status" aria-live="polite"></span></div>
+        </form>
+      </section>
+    </section>
   </main>
   <script>
     (()=>{
@@ -112,7 +152,7 @@
       let page=1,query='',total=0,rows=[],lastModalTrigger=null,confirmHandler=null;
       const fmtDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'—':new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(date)};
       function showLogin(message=''){loginView.hidden=false;dashboardView.hidden=true;loginMessage.textContent=message}
-      function showDashboard(){loginView.hidden=true;dashboardView.hidden=false}
+      function showDashboard(){loginView.hidden=true;dashboardView.hidden=false;document.querySelector('#seo-view').hidden=true;document.querySelector('#show-dashboard').setAttribute('aria-current','page');document.querySelector('#show-seo').removeAttribute('aria-current')}
       function cell(label,value,className=''){const td=document.createElement('td');td.dataset.label=label;if(className)td.className=className;td.textContent=value||'—';return td}
       function buildAnswerButton(row){const button=document.createElement('button');button.type='button';button.className='secondary answer-open';button.dataset.answerId=row.id;button.textContent='Ver respostas';button.setAttribute('aria-label',`Ver respostas de ${row.name||row.email}`);return button}
       function buildSelectionCell(row){const td=document.createElement('td');td.dataset.label='Selecionar';td.className='selection-cell';const input=document.createElement('input');input.type='checkbox';input.className='row-select';input.dataset.recordId=row.id;input.setAttribute('aria-label',`Selecionar ${row.name||row.email} para ações em lote`);input.title='Selecione para sincronizar com o FluentCRM ou reenviar o diagnóstico.';td.append(input);return td}
@@ -205,6 +245,18 @@
       document.addEventListener('keydown',event=>{if(event.key==='Escape'){const answersModal=document.querySelector('#answers-modal'),editModal=document.querySelector('#edit-modal');if(!answersModal.hidden)closeModal(answersModal);else if(!editModal.hidden)closeEdit();else if(!document.querySelector('#confirm-modal').hidden)closeConfirm()}});
 
       document.querySelector('#previous-page').addEventListener('click',()=>{if(page>1){page--;loadRows()}});document.querySelector('#next-page').addEventListener('click',()=>{page++;loadRows()});
+
+      const seoView=document.querySelector('#seo-view'),seoForm=document.querySelector('#seo-form'),seoMessage=document.querySelector('#seo-message'),ogFile=document.querySelector('#og-image'),ogPreview=document.querySelector('#og-preview');
+      let ogImageData=null,ogImageMime=null;
+      function showSeo(){dashboardView.hidden=true;seoView.hidden=false;document.querySelector('#show-dashboard').removeAttribute('aria-current');document.querySelector('#show-seo').setAttribute('aria-current','page');loadSeoSettings()}
+      document.querySelector('#show-dashboard').addEventListener('click',()=>showDashboard());
+      document.querySelector('#show-seo').addEventListener('click',showSeo);
+      document.querySelector('#back-dashboard').addEventListener('click',()=>showDashboard());
+      async function loadSeoSettings(){seoMessage.textContent='Carregando configurações…';try{const response=await fetch('/api/admin-data?seo_settings=1',{credentials:'same-origin',cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível carregar as configurações.');for(const [id,key] of [['site-name','site_name'],['seo-title','seo_title'],['seo-description','seo_description'],['gtm-id','gtm_id'],['ga4-id','ga4_id'],['meta-pixel-id','meta_pixel_id'],['clarity-id','clarity_id']])document.getElementById(id).value=data[key]||'';ogImageData=null;ogImageMime=null;ogPreview.src=data.has_og_image?'/api/admin-data?asset=og-image&v='+encodeURIComponent(data.updated_at||''):'/assets/grupo-mr-horizontal-escuro-500.webp';seoMessage.textContent='';}catch(error){seoMessage.textContent=error.message}}
+      ogFile.addEventListener('change',async()=>{const file=ogFile.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){seoMessage.textContent='Escolha uma imagem PNG, JPEG ou WebP.';ogFile.value='';return}if(file.size>12*1024*1024){seoMessage.textContent='A imagem pode ter no máximo 12 MB.';ogFile.value='';return}try{const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=1200;canvas.height=630;const ctx=canvas.getContext('2d');const scale=Math.max(1200/bitmap.width,630/bitmap.height),w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,(1200-w)/2,(630-h)/2,w,h);bitmap.close();let quality=.86;ogImageData=canvas.toDataURL('image/webp',quality);while(ogImageData.length>1900000&&quality>.5){quality-=.08;ogImageData=canvas.toDataURL('image/webp',quality)}if(ogImageData.length>1900000)throw new Error('A imagem ficou grande demais. Escolha uma imagem mais simples.');ogImageMime='image/webp';ogPreview.src=ogImageData;seoMessage.textContent='Prévia pronta. Salve para publicar a imagem.'}catch(error){seoMessage.textContent=error.message||'Não foi possível processar a imagem.';ogFile.value=''}});
+      document.querySelector('#remove-og').addEventListener('click',()=>{ogImageData='';ogImageMime=null;ogPreview.src='/assets/grupo-mr-horizontal-escuro-500.webp';ogFile.value='';seoMessage.textContent='A imagem padrão será usada ao salvar.'});
+      seoForm.addEventListener('submit',async event=>{event.preventDefault();const button=document.querySelector('#save-seo');button.disabled=true;seoMessage.textContent='Salvando…';const body=Object.fromEntries(new FormData(seoForm));if(ogImageData!==null){body.og_image_data=ogImageData;body.og_image_mime=ogImageMime}try{const response=await fetch('/api/admin-data',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save_seo_settings',...body})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível salvar as configurações.');ogImageData=null;ogImageMime=null;seoMessage.textContent='Configurações salvas. A página e a prévia social já usam esses dados.';ogPreview.src=data.has_og_image?'/api/admin-data?asset=og-image&v='+Date.now():'/assets/grupo-mr-horizontal-escuro-500.webp'}catch(error){seoMessage.textContent=error.message}finally{button.disabled=false}});
+
       document.querySelector('#logout-button').addEventListener('click',async()=>{await fetch('/api/admin-logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});showLogin('Você saiu do gerenciador.')});
       document.querySelector('#password-form').addEventListener('submit',async event=>{event.preventDefault();const message=document.querySelector('#password-message');message.textContent='Atualizando…';const fields=Object.fromEntries(new FormData(event.currentTarget));try{const response=await fetch('/api/admin-password',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(fields)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível alterar a senha.');event.currentTarget.reset();message.textContent='Senha atualizada.'}catch(error){message.textContent=error.message}});
       const inviteHashParams=new URLSearchParams(window.location.hash.slice(1));
