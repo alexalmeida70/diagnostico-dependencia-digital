@@ -276,6 +276,25 @@
 
     .priority-card .num{color:#926526;font-family:var(--sans);font-size:15px;font-weight:800;line-height:1.3;letter-spacing:.1em}
     @media(max-width:600px){.priority-card .num{font-size:14px}}
+
+    /* Bloco de agendamento: movimento ambiente, título forte e CTA em destaque */
+    .support{isolation:isolate;border:1px solid #c89d4f55;background:radial-gradient(ellipse at 78% 2%,#d2ab5c38,transparent 43%),linear-gradient(120deg,#211d15,#100f0d 52%,#211b11);background-size:170% 170%;animation:support-bg-drift 13s ease-in-out infinite}
+    .support:after{transform-origin:center;animation:support-orbit-drift 15s ease-in-out infinite}
+    .support h3{font-size:30px;font-weight:800;line-height:1.18;letter-spacing:-.045em}
+    .support p{max-width:650px;color:#d0c8bb;font-size:15px;font-weight:600;line-height:1.6}
+    .cta{position:relative;isolation:isolate;min-height:62px;padding:17px 30px;font-size:15px;box-shadow:0 10px 25px #c89d4f35;transition:transform .22s,box-shadow .22s,filter .22s}
+    .cta:before{position:absolute;z-index:-1;inset:-8px;border-radius:inherit;background:radial-gradient(ellipse,#e2b85e80,transparent 68%);filter:blur(9px);opacity:.58;content:"";animation:cta-halo-pulse 2.5s ease-in-out infinite;transition:opacity .2s,filter .2s,transform .2s}
+    .cta:after{position:absolute;z-index:0;inset:-5px;border:1px solid #e2bd6b80;border-radius:inherit;opacity:0;content:"";pointer-events:none;animation:cta-ring-pulse 2.5s ease-out infinite;transition:opacity .2s}
+    .support:hover .cta{transform:translateY(-3px);box-shadow:0 16px 36px #c89d4f64;filter:brightness(1.04)}
+    .support:hover .cta:before{opacity:1;filter:blur(15px);transform:scale(1.12)}
+    .support:hover .cta:after{opacity:.9;animation-duration:1.6s}
+    @keyframes support-bg-drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes support-orbit-drift{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(-23px,13px,0) rotate(8deg)}}
+    @keyframes cta-halo-pulse{0%,100%{opacity:.42;transform:scale(.94)}50%{opacity:.82;transform:scale(1.05)}}
+    @keyframes cta-ring-pulse{0%{transform:scale(.97);opacity:.72}80%,100%{transform:scale(1.12);opacity:0}}
+    @media(max-width:850px){.support h3{font-size:27px}.support p{font-size:14px}.support .cta{min-height:60px}}
+    @media(max-width:600px){.support{padding:25px 20px}.support h3{font-size:24px}.support p{font-size:14px}.support .cta{width:100%;padding:16px 20px;font-size:14px}}
+    @media(prefers-reduced-motion:reduce){.support,.support:after,.cta:before,.cta:after{animation:none!important}.support:hover .cta{transform:none}}
 </style>
 </head>
 <body>
