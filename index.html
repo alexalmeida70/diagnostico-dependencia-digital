@@ -95,6 +95,60 @@
     .hero-meta .meta-copy span{display:block;margin-top:6px;color:#a9a092;font-size:9px;letter-spacing:.12em;line-height:1.25;text-transform:uppercase}
     @media(max-width:600px){.hero-meta{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:27px}.hero-meta .meta-item,.hero-meta .meta-item:not(:first-child){grid-template-columns:27px minmax(0,1fr);gap:7px;padding:13px 7px 0 0;margin:0}.hero-meta .meta-icon{width:27px;height:27px;border-radius:8px}.hero-meta .meta-icon svg{width:16px;height:16px}.hero-meta .meta-copy b{font-size:17px}.hero-meta .meta-copy span{font-size:7px;letter-spacing:.08em}}
   </style>
+  <style>
+    .hero-meta .meta-item,
+    .hero-meta .meta-item:not(:first-child){
+      position:relative;
+      display:grid;
+      grid-template-columns:36px auto;
+      justify-content:center;
+      align-content:center;
+      align-items:center;
+      min-height:76px;
+      gap:10px;
+      padding:14px 10px 10px;
+      margin:0;
+      border-right:1px solid #ffffff20;
+      border-radius:10px;
+      background:transparent;
+      transition:background .28s ease,transform .28s ease,box-shadow .28s ease;
+    }
+    .hero-meta .meta-item:last-child{border-right:0}
+    .hero-meta .meta-icon{transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease,background .32s ease}
+    .hero-meta .meta-copy{text-align:left}
+    .hero-meta .meta-copy b{font-weight:700;transition:color .25s ease,transform .25s ease}
+    .hero-meta .meta-copy span{transition:color .25s ease}
+    @media(hover:hover) and (pointer:fine){
+      .hero-meta .meta-item:hover{
+        z-index:1;
+        transform:translateY(-4px);
+        border-color:#c89d4f45;
+        background:radial-gradient(ellipse at 50% 0%,#c89d4f18,transparent 72%),linear-gradient(145deg,#ffffff08,#c89d4f06);
+        box-shadow:0 12px 28px #0003,inset 0 1px 0 #ffffff12;
+      }
+      .hero-meta .meta-item:hover .meta-icon{
+        transform:translateY(-2px) scale(1.06);
+        border-color:#d5ad61a8;
+        background:linear-gradient(145deg,#c89d4f38,#c89d4f12);
+        box-shadow:0 0 22px #c89d4f26;
+      }
+      .hero-meta .meta-item:hover .meta-copy b{color:#f0cf86;transform:translateY(-1px)}
+      .hero-meta .meta-item:hover .meta-copy span{color:#d2c6ad}
+    }
+    @media(max-width:600px){
+      .hero-meta .meta-item,.hero-meta .meta-item:not(:first-child){
+        grid-template-columns:27px auto;
+        justify-content:center;
+        align-content:center;
+        min-height:66px;
+        gap:7px;
+        padding:11px 4px 8px;
+        border-radius:8px;
+      }
+      .hero-meta .meta-copy{text-align:left}
+    }
+    @media(prefers-reduced-motion:reduce){.hero-meta .meta-item,.hero-meta .meta-icon,.hero-meta .meta-copy b,.hero-meta .meta-copy span{transition:none!important}}
+  </style>
 </head>
 <body>
   <header class="top"><div class="wrap"><a class="brand" href="#inicio" aria-label="Grupo MR"><img class="brand-logo" src="./assets/grupo-mr-horizontal-escuro-500.webp" alt="Grupo MR" width="220" height="54"></a><span class="top-note">Diagnóstico digital · Máquina de Resultados</span><button class="top-cta" id="top-open-quiz" type="button">Começar diagnóstico <span aria-hidden="true">→</span></button></div></header>
