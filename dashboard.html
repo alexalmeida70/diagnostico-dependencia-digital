@@ -263,6 +263,16 @@
     @keyframes momentum-pulse{0%,100%{box-shadow:0 0 10px #8bc8a866;transform:scale(.92)}50%{box-shadow:0 0 18px #8bc8a8;transform:scale(1.08)}}
     @media(max-width:850px){.interpret-grid{grid-template-columns:1fr;gap:20px;padding:26px}.interpret h2{max-width:760px}.momentum{min-height:0}.priority h2{white-space:normal;font-size:clamp(24px,4vw,32px)}.priority-head p{font-size:15px}}
     @media(prefers-reduced-motion:reduce){.interpret-grid,.interpret-grid>div,.momentum,.momentum:before{animation:none!important}}
+
+    /* Acabamento dos cartões de prioridades e identificação do Grupo MR */
+    .priority-card{border-radius:14px}
+    .priority-card:before{left:20px;border-radius:99px}
+    .priority-card .num{color:#a87932;font:700 12px var(--mono);letter-spacing:.12em}
+    .signal-line{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin-top:17px;padding:10px 14px;border:1px solid #c89d4f55;border-radius:12px;background:linear-gradient(135deg,#1c1a16,#100f0d);box-shadow:inset 0 1px 0 #ffffff12;color:#f4efe6;font:700 11px var(--sans);letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .footer-brand{display:inline-flex;align-items:center;flex-shrink:0}
+    .footer-brand img{display:block;width:150px;height:auto;max-height:43px;object-fit:contain;object-position:left center}
+    @media(max-width:600px){.priority-card{border-radius:13px}.priority-card .num{font-size:12px}.footer-inner{align-items:flex-start;flex-direction:column;gap:12px}.footer-brand img{width:138px}}
 </style>
 </head>
 <body>
@@ -281,7 +291,7 @@
     <section class="content"><div class="wrap"><h2 class="section-heading">Suas respostas</h2><div class="answer-list" id="answer-list"></div><div class="actions"><button class="btn primary" id="copy-link" type="button">Copiar link deste resultado</button><a class="btn" href="./#diagnostico">Refazer diagnóstico</a></div><div class="privacy-grid"><article class="privacy"><h3>Privacidade</h3><p>O link permite visualizar as respostas do diagnóstico, mas não inclui nome, e-mail, empresa ou cargo. Compartilhe somente com quem deve ver o resultado.</p></article><article class="privacy"><h3>Escopo</h3><p>Esta autoavaliação é educativa e não substitui uma auditoria técnica. A pergunta sobre reconstruir a audiência registra se você conhece esse custo, mas o índice não calcula um valor financeiro.</p></article></div></div></section>
   </main>
   <section class="notice" id="invalid"><span class="eyebrow">Link incompleto</span><h1>Não encontramos as respostas deste diagnóstico.</h1><p>Abra a página inicial, responda às oito perguntas e o resultado será carregado neste dashboard.</p><a class="btn primary" href="./#diagnostico">Fazer o diagnóstico</a></section>
-  <footer class="footer"><div class="wrap">© Máquina de Resultados · <a href="https://maquinaderesultados.com.br/politica-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><a class="footer-brand" href="https://maquinaderesultados.com.br/" aria-label="Grupo MR"><img src="./assets/grupo-mr-horizontal-escuro-500.webp" alt="Grupo MR" width="174" height="43"></a><span>© Máquina de Resultados · <a href="https://maquinaderesultados.com.br/politica-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></span></div></footer>
   <script>
     const questions=[
       'Se sua principal rede social fosse bloqueada amanhã, você conseguiria continuar prospectando?',
@@ -322,7 +332,7 @@
         {num:'02 · BASE PRÓPRIA',title:code[1]==='S'&&code[2]==='S'?'Manter contatos acessíveis e protegidos':'Manter contatos e dados comerciais acessíveis',copy:'Uma base organizada facilita retomar conversas e dar sequência ao relacionamento.',signal:code[1]==='S'&&code[2]==='S'?'Proteger o relacionamento':'Organizar a base'},
         {num:'03 · VISIBILIDADE',title:code[3]==='S'&&code[4]==='S'&&code[6]==='S'?'Continuar acompanhando cada oportunidade':'Saber de onde vêm as oportunidades',copy:'Conectar site, CRM e campanhas ajuda a entender o que está gerando conversas de venda.',signal:code[3]==='S'&&code[4]==='S'&&code[6]==='S'?'Manter acompanhamento':'Acompanhar oportunidades'}
       ];
-      document.querySelector('#improvement-list').innerHTML=priorityItems.map((item,index)=>`<article class="priority-card" style="--i:${index}"><span class="num">${item.num}</span><h3>${item.title}</h3><p>${item.copy}</p><span class="signal-line"><i></i> ${item.signal}</span></article>`).join('');
+      document.querySelector('#improvement-list').innerHTML=priorityItems.map((item,index)=>`<article class="priority-card" style="--i:${index}"><span class="num">${item.num}</span><h3>${item.title}</h3><p>${item.copy}</p><span class="signal-line">${item.signal}</span></article>`).join('');
       document.querySelector('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);copyButton.textContent='Link copiado'}catch(_){copyButton.textContent='Selecione e copie a URL do navegador'}});
     }catch(_){document.querySelector('#invalid').classList.add('show')}})();
   </script>
