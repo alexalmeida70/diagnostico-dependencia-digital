@@ -295,6 +295,22 @@
     @media(max-width:850px){.support h3{font-size:27px}.support p{font-size:14px}.support .cta{min-height:60px}}
     @media(max-width:600px){.support{padding:25px 20px}.support h3{font-size:24px}.support p{font-size:14px}.support .cta{width:100%;padding:16px 20px;font-size:14px}}
     @media(prefers-reduced-motion:reduce){.support,.support:after,.cta:before,.cta:after{animation:none!important}.support:hover .cta{transform:none}}
+
+    /* Movimento mais presente no bloco de próximo passo e no halo do CTA */
+    .support{background:radial-gradient(ellipse at 78% 2%,#d2ab5c52,transparent 44%),radial-gradient(ellipse at 12% 95%,#c89d4f25,transparent 40%),linear-gradient(120deg,#211d15,#100f0d 52%,#281f12);background-size:220% 220%;animation:support-bg-drift 7s ease-in-out infinite}
+    .support:before{position:absolute;z-index:0;inset:-55% -35%;background:linear-gradient(108deg,transparent 39%,#dfbd7910 47%,#dfbd7930 50%,#dfbd7910 53%,transparent 62%);content:"";pointer-events:none;transform:translateX(-42%) rotate(-8deg);animation:support-sheen 6.5s ease-in-out infinite}
+    .support:after{animation:support-orbit-drift 7.5s ease-in-out infinite}
+    .cta{box-shadow:0 12px 28px #c89d4f52}
+    .cta:before{inset:-13px;background:radial-gradient(ellipse,#f0c96cba 0%,#e2b85e6b 35%,transparent 72%);filter:blur(12px);opacity:.78;animation:cta-halo-pulse 1.8s ease-in-out infinite}
+    .cta:after{inset:-6px;border:2px solid #f2cc78c9;animation:cta-ring-pulse 1.9s ease-out infinite}
+    .support:hover .cta:before{filter:blur(20px);transform:scale(1.24)}
+    .support:hover .cta:after{border-color:#ffe3a1;box-shadow:0 0 20px #e9bd61a8;animation-duration:1.35s}
+    @keyframes support-bg-drift{0%,100%{background-position:0% 50%,100% 20%,0% 50%}50%{background-position:100% 45%,0% 80%,100% 50%}}
+    @keyframes support-orbit-drift{0%,100%{transform:translate3d(12px,-7px,0) rotate(-3deg)}50%{transform:translate3d(-70px,27px,0) rotate(14deg)}}
+    @keyframes support-sheen{0%,15%{transform:translateX(-48%) rotate(-8deg);opacity:0}35%{opacity:1}65%{transform:translateX(38%) rotate(-8deg);opacity:.85}85%,100%{transform:translateX(48%) rotate(-8deg);opacity:0}}
+    @keyframes cta-halo-pulse{0%,100%{opacity:.6;transform:scale(.88)}50%{opacity:1;transform:scale(1.18)}}
+    @keyframes cta-ring-pulse{0%{transform:scale(.92);opacity:.95}80%,100%{transform:scale(1.28);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.support,.support:before,.support:after,.cta:before,.cta:after{animation:none!important}}
 </style>
 </head>
 <body>
