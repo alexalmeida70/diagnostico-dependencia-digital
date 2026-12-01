@@ -96,11 +96,71 @@
       .score-card,.improvements,.answer-row,.privacy,.btn{transition:none!important}
     }
 </style>
+
+  <style>
+    .hero{padding:58px 0 62px;text-align:left;background:radial-gradient(ellipse at 72% 42%,#c89d4f1d,transparent 36%),linear-gradient(132deg,#0f0e0c 45%,#19160f 100%)}
+    .hero:after{z-index:0;pointer-events:none}.hero>.wrap{position:relative;z-index:1}
+    .hero>.wrap>.eyebrow{justify-content:flex-start;color:#dfbd79}
+    .hero h1{max-width:940px;margin:14px 0 12px;font-size:clamp(36px,5vw,59px);line-height:1.06;letter-spacing:-.05em}
+    .hero-intro{max-width:760px;margin:0;color:#b9b3a9;font-size:14px}
+    .score-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 185px;gap:30px;align-items:center;max-width:none;margin:29px 0 0;padding:26px 31px;border:1px solid #c89d4f72;border-radius:18px;background:radial-gradient(ellipse at 0% 0%,#c89d4f18,transparent 55%),linear-gradient(145deg,#1c1a15,#11100e);box-shadow:inset 0 1px 0 #ffffff10,0 22px 55px #0005;text-align:left}
+    .gauge-copy{min-width:0}.gauge-head{display:flex;align-items:center;gap:9px;margin-bottom:16px;color:#b8ad98;font:9px var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase}.gauge-head:before{width:21px;height:1px;background:#d6ae5d;content:""}
+    .gauge-number-row{display:flex;align-items:flex-end;gap:10px}.gauge-number{display:block;color:#f5efe3;font:700 clamp(82px,11vw,132px)/.79 var(--sans,Manrope,Arial,sans-serif);letter-spacing:-.1em;font-variant-numeric:tabular-nums;text-shadow:0 0 38px #c89d4f20;animation:result-arrive .8s .15s both}.gauge-denom{padding:0 0 5px 3px;color:#988e7c;font:11px var(--mono,monospace);letter-spacing:.1em}
+    .gauge-band{display:inline-flex;align-items:center;gap:8px;margin:17px 0 0;padding:7px 11px;border:1px solid #d38c5855;border-radius:999px;background:#b567461e;color:#f0c98b;font:700 10px var(--sans,Manrope,Arial,sans-serif)}
+    .gauge-band i{width:7px;height:7px;border-radius:50%;background:#dc9457;box-shadow:0 0 11px #dc9457}
+    .score-copy{max-width:620px;margin:13px 0 0;color:#c0b8aa;font-size:12px;line-height:1.65}
+    .gap-stat{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid #ffffff1a}.gap-stat strong{color:#dfbd79;font-size:42px;font-weight:750;line-height:1;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.gap-stat span{max-width:220px;color:#bdb4a5;font-size:10px;line-height:1.5}.gap-stat em{color:#f2e5cb;font-style:normal;font-weight:800}
+    .gauge-warning{max-width:650px;margin:15px 0 0;padding:10px 12px;border-left:2px solid #d7805e;background:linear-gradient(90deg,#c7685c1c,transparent);color:#dec9aa;font-size:11px;line-height:1.55}.gauge-warning strong{color:#f2c590}
+    .gauge-foot{margin:12px 0 0;color:#918879;font:9px var(--mono,monospace);letter-spacing:.05em}.gauge-foot b{color:#e3c58a;font-weight:500}
+    .thermo-box{display:flex;align-items:center;justify-content:center;min-height:320px;padding-left:23px;border-left:1px solid #ffffff19}
+    .thermo{position:relative;width:146px;height:304px;isolation:isolate}.thermo-label{position:absolute;left:0;z-index:2;color:#827a6f;font:8px var(--mono,monospace);letter-spacing:.04em}.thermo-label.top{top:-2px;color:#dfc481}.thermo-label.level-85{bottom:85%;color:#9cb396}.thermo-label.target{bottom:70%;color:#e4c278;font-weight:500}.thermo-label.level-50{bottom:50%}.thermo-label.level-25{bottom:25%}.thermo-label.zero{bottom:-2px}
+    .thermo-target{position:absolute;left:63px;right:-2px;bottom:70%;z-index:1;height:1px;background:#e2bd6b99;box-shadow:0 0 8px #e2bd6b45}.thermo-target:after{position:absolute;right:0;top:-3px;width:6px;height:6px;border:1px solid #e2bd6b;border-radius:50%;background:#17140f;content:""}
+    .thermo-rail{position:absolute;top:0;right:19px;bottom:0;width:17px;overflow:hidden;border:1px solid #ffffff3d;border-radius:99px;background:#27231e;box-shadow:inset 0 0 13px #0009}.thermo-rail:before{position:absolute;inset:0;background:linear-gradient(to top,#ba604c 0%,#cb8851 35%,#d0a85d 58%,#dfc679 70%,#8ca58a 100%);opacity:.2;content:""}
+    .thermo-fill{position:absolute;right:0;bottom:0;left:0;height:0;border-radius:0 0 99px 99px;background:linear-gradient(to top,#bd644e,#ce9d55 75%,#dfb865);box-shadow:0 0 22px #d49b4b45;transition:height 1.45s cubic-bezier(.2,.8,.2,1)}
+    .thermo-current{position:absolute;right:31px;bottom:0;z-index:2;width:61px;height:1px;background:#f0c86f;box-shadow:0 0 9px #f0c86f85;transition:bottom 1.45s cubic-bezier(.2,.8,.2,1)}.thermo-current:after{position:absolute;right:-4px;top:-4px;width:9px;height:9px;border:2px solid #f4dfa9;border-radius:50%;background:#d4a956;content:"";box-shadow:0 0 14px #e1b65c}
+    .score-grid[data-band="critical"] .gauge-band{border-color:#d272625c;background:#b94f441c;color:#f1ad9d}.score-grid[data-band="critical"] .gauge-band i{background:#e27463;box-shadow:0 0 12px #e27463}.score-grid[data-band="critical"] .gauge-warning{border-color:#df6e5e;background:linear-gradient(90deg,#c34f4529,transparent)}.score-grid[data-band="critical"] .gauge-warning strong{color:#ffc0a8}
+    .score-grid[data-band="high"] .gauge-band{border-color:#db8f5a6b;background:#c76b3f21;color:#f0bd8f}.score-grid[data-band="high"] .gauge-warning{border-color:#dc8258}
+    .score-grid[data-band="building"] .gauge-band{border-color:#d4ad6170;background:#c89d4f18;color:#eed49e}
+    .score-grid[data-band="good"] .gauge-band{border-color:#80b39c60;background:#80b39c16;color:#a8c8b7}.score-grid[data-band="good"] .gauge-band i{background:#80b39c;box-shadow:0 0 10px #80b39c}.score-grid[data-band="good"] .gauge-warning{border-color:#80b39c;background:#80b39c0d;color:#b7c8bb}.score-grid[data-band="good"] .gauge-warning strong{color:#c7e2d1}
+    .score-grid[data-band="strong"] .gauge-band{border-color:#80b39c80;background:#80b39c20;color:#b7d9c6}.score-grid[data-band="strong"] .gauge-band i{background:#8bc8a8;box-shadow:0 0 11px #8bc8a8}.score-grid[data-band="strong"] .gauge-warning{border-color:#80b39c;background:#80b39c0d;color:#b7c8bb}
+    @keyframes result-arrive{from{opacity:0;transform:translateY(12px) scale(.96);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @media(max-width:720px){.hero{padding:42px 0 40px}.score-grid{grid-template-columns:minmax(0,1fr) 158px;gap:17px;padding:21px}.thermo-box{padding-left:16px}.thermo{width:132px}}
+    @media(max-width:560px){.hero{padding:36px 0}.hero h1{font-size:clamp(34px,9vw,44px)}.hero-intro{font-size:12px}.score-grid{grid-template-columns:minmax(0,1fr) 100px;gap:9px;padding:18px 14px;border-radius:14px}.gauge-head{font-size:7px;letter-spacing:.1em}.gauge-number{font-size:clamp(74px,22vw,96px)}.gauge-denom{font-size:8px}.gauge-band{font-size:8px}.score-copy{font-size:10px}.gap-stat{gap:8px;margin-top:15px;padding-top:12px}.gap-stat strong{font-size:34px}.gap-stat span{font-size:9px}.gauge-warning{font-size:9px;padding:8px 9px}.gauge-foot{font-size:7px}.thermo-box{min-height:264px;padding-left:7px}.thermo{width:89px;height:240px}.thermo-label{font-size:6px}.thermo-target{left:45px;right:0}.thermo-rail{right:9px;width:14px}.thermo-current{right:22px;width:45px}}
+    @media(prefers-reduced-motion:reduce){.gauge-number{animation:none!important}.thermo-fill,.thermo-current{transition:none!important}}
+  </style>
 </head>
 <body>
   <header class="top"><div class="wrap"><a class="brand" href="./" aria-label="Grupo MR"><img class="brand-logo" src="./assets/grupo-mr-horizontal-escuro-500.webp" alt="Grupo MR" width="220" height="54"></a></div></header>
   <main id="dashboard" hidden>
-    <section class="hero"><div class="wrap"><span class="eyebrow">Seu diagnóstico digital</span><h1 id="headline">Índice de autonomia digital</h1><p>Este resultado resume suas respostas às oito perguntas sobre canais, base de contatos, CRM, campanhas e mensuração.</p><div class="score-grid"><div class="score-card"><div class="ring"><div><strong id="score">0</strong><small>de 100 pontos</small></div></div></div><div><div class="scale-wrap"><div class="scale-labels"><span>Maior dependência</span><span>Mais autonomia</span></div><div class="meter" role="progressbar" aria-label="Índice de autonomia digital" aria-valuemin="0" aria-valuemax="100"><i class="marker" id="marker"></i></div></div><span class="category" id="category"><i></i><span id="category-text"></span></span><p class="score-copy" id="summary"></p></div></div></div></section>
+    <section class="hero"><div class="wrap">
+      <span class="eyebrow">Seu diagnóstico digital</span>
+      <h1 id="headline">Sua autonomia digital ainda tem pontos importantes a fortalecer.</h1>
+      <p class="hero-intro">Veja sua nota, o quanto falta para chegar à faixa de boa autonomia e quais frentes merecem atenção primeiro.</p>
+      <div class="score-grid" id="score-grid" data-band="attention">
+        <div class="gauge-copy">
+          <div class="gauge-head">Seu índice de autonomia</div>
+          <div class="gauge-number-row"><strong class="gauge-number" id="score">0</strong><span class="gauge-denom">/ 100</span></div>
+          <span class="gauge-band" id="category"><i></i><span id="category-text">Autonomia em construção</span></span>
+          <p class="score-copy" id="summary"></p>
+          <div class="gap-stat"><strong id="target-gap">20</strong><span id="target-label">pontos até a faixa de <em>boa autonomia</em></span></div>
+          <p class="gauge-warning" id="gauge-warning"><strong>Uma mudança pode interromper parte da sua captação.</strong> O resultado mostra pontos que ainda precisam de uma estrutura própria.</p>
+          <p class="gauge-foot">Faltam <b id="max-gap">50</b> pontos para chegar a 100.</p>
+        </div>
+        <div class="thermo-box">
+          <div class="thermo" id="thermo" role="progressbar" aria-label="Índice de autonomia digital" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Carregando resultado">
+            <span class="thermo-label top">100</span>
+            <span class="thermo-label level-85">85</span>
+            <span class="thermo-label target">70 · BOA</span>
+            <span class="thermo-label level-50">50</span>
+            <span class="thermo-label level-25">25</span>
+            <span class="thermo-label zero">0</span>
+            <i class="thermo-target"></i>
+            <div class="thermo-rail"><i class="thermo-fill" id="thermo-fill"></i></div>
+            <i class="thermo-current" id="thermo-current"></i>
+          </div>
+        </div>
+      </div>
+    </div></section>
     <section class="content"><div class="wrap"><section class="improvements" aria-labelledby="improvements-title"><h2 id="improvements-title">Não sabe como aplicar essas mudanças? Precisa de ajuda?</h2><p class="improvements-intro">Veja algumas frentes prioritárias para fortalecer a autonomia digital da sua empresa e converse com Alex Almeida sobre como avançar.</p><ul class="improvement-list" id="improvement-list"></ul><a class="btn primary" href="https://maquinaderesultados.com.br/agendamento/" target="_blank" rel="noopener noreferrer">Agendar bate-papo sem compromisso com Alex Almeida →</a></section><h2 class="section-heading">Suas respostas</h2><div class="answer-list" id="answer-list"></div><div class="actions"><button class="btn primary" id="copy-link" type="button">Copiar link deste resultado</button><a class="btn" href="./#diagnostico">Refazer diagnóstico</a></div><div class="privacy-grid"><article class="privacy"><h3>Privacidade</h3><p>O link permite visualizar as respostas do diagnóstico, mas não inclui nome, e-mail, empresa ou cargo. Compartilhe somente com quem deve ver o resultado.</p></article><article class="privacy"><h3>Escopo</h3><p>Esta autoavaliação é educativa e não substitui uma auditoria técnica. A pergunta sobre reconstruir a audiência registra se você conhece esse custo, mas o índice não calcula um valor financeiro.</p></article></div></div></section>
   </main>
   <section class="notice" id="invalid"><span class="eyebrow">Link incompleto</span><h1>Não encontramos as respostas deste diagnóstico.</h1><p>Abra a página inicial, responda às oito perguntas e o resultado será carregado neste dashboard.</p><a class="btn primary" href="./#diagnostico">Fazer o diagnóstico</a></section>
@@ -121,15 +181,20 @@
     const answerValues={yes:'S',partial:'P',no:'N'};
     const copyButton=document.querySelector('#copy-link');
     (async()=>{if(!id||!token){document.querySelector('#invalid').classList.add('show');return}try{const response=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token}),cache:'no-store'});if(!response.ok)throw new Error('not found');const report=await response.json();const code=report.answers.map(a=>answerValues[a]).join('');const score=report.score;
-      const config=score<40?{name:'Dependência digital alta',copy:'Sua empresa pode estar exposta a mudanças nos canais e plataformas que sustentam a prospecção e o relacionamento. Organizar dados próprios, CRM e mensuração pode reduzir essa dependência.',klass:'high'}:score<70?{name:'Autonomia em construção',copy:'Sua empresa já controla parte da operação digital. O próximo avanço está em ligar os canais, dados e campanhas para ganhar continuidade e previsibilidade.',klass:'medium'}:{name:'Boa autonomia digital',copy:'Suas respostas indicam uma base própria mais estruturada. Preserve essa autonomia com rotinas de exportação, medição e diversificação de canais.',klass:'good'};
+      const config=score<25?{name:'Dependência crítica',headline:'Sua captação está muito exposta a estruturas que sua empresa não controla.',copy:'Suas respostas mostram poucas estruturas próprias para manter a prospecção, os dados e o acompanhamento das vendas.',warningTitle:'Uma mudança pode interromper a chegada de novos clientes.',warning:'Se um canal importante ficar indisponível ou mudar as regras, sua empresa pode perder parte do fluxo de contatos.',klass:'critical'}:score<50?{name:'Dependência alta',headline:'Um canal importante pode virar um gargalo comercial.',copy:'Você já tem alguns recursos próprios, mas ainda depende bastante de redes e ferramentas externas.',warningTitle:'Sua operação ainda pode sentir uma mudança de plataforma.',warning:'Poucas alternativas de captação podem dificultar a prospecção e o contato com seus clientes.',klass:'high'}:score<70?{name:'Autonomia em construção',headline:'Sua autonomia está em construção. Ainda há riscos a fechar.',copy:'Sua empresa já controla parte da operação digital. Algumas conexões e rotinas precisam ser fortalecidas antes que uma mudança de plataforma pressione a captação.',warningTitle:'Não deixe para reagir quando um canal mudar.',warning:'Conectar melhor seus canais e dados ajuda a reduzir o impacto de mudanças nas ferramentas que usa.',klass:'building'}:score<85?{name:'Boa autonomia',headline:'Sua empresa já tem boa autonomia. Proteja o que construiu.',copy:'Você controla boa parte da operação digital. Manter os dados acessíveis e acompanhar a origem dos contatos ajuda a preservar essa base.',warningTitle:'Há uma boa base. Agora mantenha seus dados e canais protegidos.',warning:'Revise periodicamente as cópias da sua base e acompanhe de onde vêm as oportunidades.',klass:'good'}:{name:'Autonomia consolidada',headline:'Sua empresa controla bem a operação digital.',copy:'Suas respostas indicam uma base própria bem estruturada. Continue acompanhando seus canais, dados e oportunidades para manter essa autonomia.',warningTitle:'Sua autonomia já é forte. Continue preparada para mudanças.',warning:'Diversifique seus canais, mantenha uma cópia dos dados e acompanhe a operação com regularidade.',klass:'strong'};
       document.querySelector('#dashboard').hidden=false;
-      document.querySelector('#score').textContent=String(score);
-      document.querySelector('#headline').textContent=config.name;
+      const scoreNode=document.querySelector('#score'),gauge=document.querySelector('#score-grid'),thermo=document.querySelector('#thermo'),fill=document.querySelector('#thermo-fill'),marker=document.querySelector('#thermo-current');
+      document.querySelector('#headline').textContent=config.headline;
       document.querySelector('#summary').textContent=config.copy;
       document.querySelector('#category-text').textContent=config.name;
-      document.querySelector('#category').classList.add(config.klass);
-      document.querySelector('#marker').style.left=`${score}%`;
-      document.querySelector('.meter').setAttribute('aria-valuenow',String(score));
+      gauge.dataset.band=config.klass;
+      document.querySelector('#gauge-warning').innerHTML=`<strong>${config.warningTitle}</strong> ${config.warning}`;
+      document.querySelector('#max-gap').textContent=String(100-score);
+      const targetGap=Math.max(0,70-score),targetGapNode=document.querySelector('#target-gap');
+      if(score>=70){targetGapNode.textContent='✓';document.querySelector('#target-label').textContent='Você já está na faixa de boa autonomia.'}
+      else{targetGapNode.textContent=String(targetGap);document.querySelector('#target-label').innerHTML='pontos até a faixa de <em>boa autonomia</em>'}
+      thermo.setAttribute('aria-valuenow',String(score));thermo.setAttribute('aria-valuetext',`Nota ${score} de 100. ${targetGap?targetGap+' pontos até a faixa de boa autonomia.':config.name+'.'}`);
+      const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reducedMotion){fill.style.height=`${score}%`;marker.style.bottom=`${score}%`;scoreNode.textContent=String(score)}else{requestAnimationFrame(()=>{fill.style.height=`${score}%`;marker.style.bottom=`${score}%`});const started=performance.now(),duration=1150;function countScore(now){const progress=Math.min((now-started)/duration,1),eased=1-Math.pow(1-progress,3);scoreNode.textContent=String(Math.round(eased*score));if(progress<1)requestAnimationFrame(countScore)}requestAnimationFrame(countScore)}
       document.querySelector('#answer-list').innerHTML=questions.map((question,index)=>{const answer=code[index];const klass=answer==='P'?'partial':answer==='N'?'no':'';return `<article class="answer-row"><p><span style="color:#9a7436">${String(index+1).padStart(2,'0')}.</span> ${question}</p><span class="answer-pill ${klass}">${labels[answer]}</span></article>`}).join('');
       const recommendations=[];
       if(code[0]!=='S')recommendations.push('Fortalecer a prospecção em canais que sua empresa controla.');
