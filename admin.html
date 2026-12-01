@@ -17,6 +17,11 @@
     @media(max-width:680px){.shell{width:min(100% - 28px,560px)}.masthead{padding:16px 0}.brand img{width:155px}.brand span{font-size:8px;padding-left:10px}.login-card{padding:23px}.dashboard{padding:27px 0 50px}.dash-head{align-items:flex-start;flex-direction:column}.dash-head .quiet{align-self:flex-end;margin-top:-8px}.stats{gap:7px}.stat{padding:13px 10px;border-radius:10px}.stat b{font-size:21px}.stat small{font-size:8px;letter-spacing:.08em}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.results-label{align-self:flex-end}.password-grid{grid-template-columns:1fr}.password-body .primary{width:100%}.password-message{display:block;margin:9px 0 0}.table-wrap{overflow:visible;border:0;background:transparent}table,tbody,tr,td{display:block;min-width:0;width:100%}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}tbody{display:grid;gap:10px}tr{padding:3px 15px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#191713,#12110f)}td{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:11px}td:before{content:attr(data-label);color:#aa9b7d;font-size:9px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}td:last-child{border-bottom:0}.answers-list div{grid-template-columns:1fr}.answers-list b{text-align:left}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
+  <style>
+    .forgot-password{display:block;margin:8px 0 0 auto;padding:2px 0;border:0;background:transparent;color:#e3c58a;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .forgot-password:hover{color:#f0d495}
+    .forgot-password:disabled{opacity:.6;cursor:wait}
+  </style>
 </head>
 <body>
   <header class="shell masthead"><a class="brand" href="./" aria-label="Máquina de Resultados"><img src="./assets/grupo-mr-horizontal-escuro-500.webp" alt="Grupo MR"><span>Administração<br>Diagnóstico Digital</span></a><span class="eyebrow">Acesso restrito</span></header>
@@ -27,7 +32,7 @@
         <h1>Entrar no gerenciador</h1>
         <p>Consulte os diagnósticos e as respostas enviados pelo formulário.</p>
         <div class="field"><label for="login-email">E-mail</label><input id="login-email" name="email" type="email" value="maquinaderesultados@proton.me" autocomplete="username" required></div>
-        <div class="field"><label for="login-password">Senha</label><input id="login-password" name="password" type="password" autocomplete="current-password" minlength="12" required></div>
+        <div class="field"><label for="login-password">Senha</label><input id="login-password" name="password" type="password" autocomplete="current-password" minlength="12" required><button class="forgot-password" id="forgot-password" type="button">Esqueci minha senha</button></div>
         <button class="primary" id="login-submit" type="submit">Entrar <span aria-hidden="true">→</span></button>
         <p class="message" id="login-message" role="status" aria-live="polite"></p>
         <div class="security-note">Use uma senha exclusiva com pelo menos 12 caracteres. Os dados só são carregados após a validação da sua conta.</div>
@@ -85,10 +90,22 @@
       const inviteParams=new URLSearchParams(window.location.hash.slice(1));
       const inviteAccess=inviteParams.get('access_token'),inviteRefresh=inviteParams.get('refresh_token'),inviteType=inviteParams.get('type');
       const isInvite=Boolean(inviteAccess&&inviteRefresh&&['invite','recovery','signup'].includes(inviteType));
-      if(isInvite){loginView.hidden=true;dashboardView.hidden=true;document.querySelector('#invite-view').hidden=false;history.replaceState(null,'',window.location.pathname+window.location.search)}
+      if(isInvite){loginView.hidden=true;dashboardView.hidden=true;document.querySelector('#invite-view').hidden=false;const recovery=inviteType==='recovery';document.querySelector('#invite-view .eyebrow').textContent=recovery?'Redefina sua senha':'Ative seu acesso';document.querySelector('#invite-view h1').textContent=recovery?'Defina uma nova senha':'Defina sua senha';document.querySelector('#invite-view > form > p').textContent=recovery?'Escolha uma nova senha exclusiva para o gerenciador.':'Crie uma senha exclusiva para o gerenciador.';document.querySelector('#invite-submit').innerHTML=recovery?'Salvar nova senha <span aria-hidden="true">→</span>':'Ativar acesso <span aria-hidden="true">→</span>';history.replaceState(null,'',window.location.pathname+window.location.search)}
       document.querySelector('#invite-form').addEventListener('submit',async event=>{event.preventDefault();const message=document.querySelector('#invite-message'),button=document.querySelector('#invite-submit'),password=document.querySelector('#invite-password').value,confirm=document.querySelector('#invite-confirm').value;if(password!==confirm){message.textContent='As senhas não coincidem.';return}button.disabled=true;message.textContent='Ativando acesso…';try{const response=await fetch('/api/admin-invite-finish',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({accessToken:inviteAccess,refreshToken:inviteRefresh,newPassword:password})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível ativar o acesso.');document.querySelector('#invite-view').hidden=true;document.querySelector('#invite-form').reset();page=1;await loadRows()}catch(error){message.textContent=error.message}finally{button.disabled=false}});
       if(!isInvite)loadRows();
     })();
+  </script>
+  <script>
+    document.querySelector('#forgot-password').addEventListener('click',async event=>{
+      const button=event.currentTarget,message=document.querySelector('#login-message');
+      button.disabled=true;message.textContent='Solicitando link de recuperação…';
+      try{
+        const response=await fetch('/api/admin-reset',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:document.querySelector('#login-email').value})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error||'Não foi possível solicitar a recuperação agora.');
+        message.textContent=data.message||'Se a conta existir, enviaremos as instruções para o e-mail autorizado.';
+      }catch(error){message.textContent=error.message}finally{button.disabled=false}
+    });
   </script>
 </body>
 </html>
