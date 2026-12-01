@@ -87,10 +87,27 @@
       document.querySelector('#previous-page').addEventListener('click',()=>{if(page>1){page--;loadRows()}});document.querySelector('#next-page').addEventListener('click',()=>{page++;loadRows()});
       document.querySelector('#logout-button').addEventListener('click',async()=>{await fetch('/api/admin-logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});showLogin('Você saiu do gerenciador.')});
       document.querySelector('#password-form').addEventListener('submit',async event=>{event.preventDefault();const message=document.querySelector('#password-message');message.textContent='Atualizando…';const fields=Object.fromEntries(new FormData(event.currentTarget));try{const response=await fetch('/api/admin-password',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(fields)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível alterar a senha.');event.currentTarget.reset();message.textContent='Senha atualizada.'}catch(error){message.textContent=error.message}});
-      const inviteParams=new URLSearchParams(window.location.hash.slice(1));
-      const inviteAccess=inviteParams.get('access_token'),inviteRefresh=inviteParams.get('refresh_token'),inviteType=inviteParams.get('type');
+      const inviteHashParams=new URLSearchParams(window.location.hash.slice(1));
+      const inviteQueryParams=new URLSearchParams(window.location.search.slice(1));
+      const authParam=name=>inviteHashParams.get(name)||inviteQueryParams.get(name);
+      const authType=authParam('type');
+      let storedAuthSession=null;
+      if(authType==='invite'||authType==='recovery'||authType==='signup'){
+        try{
+          for(let index=0;index<localStorage.length;index++){
+            const key=localStorage.key(index);
+            if(!key||!key.startsWith('sb-')||!key.endsWith('-auth-token'))continue;
+            const stored=JSON.parse(localStorage.getItem(key)||'{}');
+            const session=stored.currentSession||stored;
+            if(session.access_token&&session.refresh_token){storedAuthSession=session;break}
+          }
+        }catch{}
+      }
+      const inviteAccess=authParam('access_token')||storedAuthSession?.access_token;
+      const inviteRefresh=authParam('refresh_token')||storedAuthSession?.refresh_token;
+      const inviteType=authType;
       const isInvite=Boolean(inviteAccess&&inviteRefresh&&['invite','recovery','signup'].includes(inviteType));
-      if(isInvite){loginView.hidden=true;dashboardView.hidden=true;document.querySelector('#invite-view').hidden=false;const recovery=inviteType==='recovery';document.querySelector('#invite-view .eyebrow').textContent=recovery?'Redefina sua senha':'Ative seu acesso';document.querySelector('#invite-view h1').textContent=recovery?'Defina uma nova senha':'Defina sua senha';document.querySelector('#invite-view > form > p').textContent=recovery?'Escolha uma nova senha exclusiva para o gerenciador.':'Crie uma senha exclusiva para o gerenciador.';document.querySelector('#invite-submit').innerHTML=recovery?'Salvar nova senha <span aria-hidden="true">→</span>':'Ativar acesso <span aria-hidden="true">→</span>';history.replaceState(null,'',window.location.pathname+window.location.search)}
+      if(isInvite){loginView.hidden=true;dashboardView.hidden=true;document.querySelector('#invite-view').hidden=false;const recovery=inviteType==='recovery';document.querySelector('#invite-view .eyebrow').textContent=recovery?'Redefina sua senha':'Ative seu acesso';document.querySelector('#invite-view h1').textContent=recovery?'Defina uma nova senha':'Defina sua senha';document.querySelector('#invite-view > form > p').textContent=recovery?'Escolha uma nova senha exclusiva para o gerenciador.':'Crie uma senha exclusiva para o gerenciador.';document.querySelector('#invite-submit').innerHTML=recovery?'Salvar nova senha <span aria-hidden="true">→</span>':'Ativar acesso <span aria-hidden="true">→</span>';const cleanUrl=new URL(window.location.href);['access_token','refresh_token','expires_in','expires_at','token_type','type'].forEach(name=>cleanUrl.searchParams.delete(name));cleanUrl.hash='';history.replaceState(null,'',cleanUrl.pathname+cleanUrl.search)}
       document.querySelector('#invite-form').addEventListener('submit',async event=>{event.preventDefault();const message=document.querySelector('#invite-message'),button=document.querySelector('#invite-submit'),password=document.querySelector('#invite-password').value,confirm=document.querySelector('#invite-confirm').value;if(password!==confirm){message.textContent='As senhas não coincidem.';return}button.disabled=true;message.textContent='Ativando acesso…';try{const response=await fetch('/api/admin-invite-finish',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({accessToken:inviteAccess,refreshToken:inviteRefresh,newPassword:password})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Não foi possível ativar o acesso.');document.querySelector('#invite-view').hidden=true;document.querySelector('#invite-form').reset();page=1;await loadRows()}catch(error){message.textContent=error.message}finally{button.disabled=false}});
       if(!isInvite)loadRows();
     })();
@@ -98,12 +115,21 @@
   <script>
     document.querySelector('#forgot-password').addEventListener('click',async event=>{
       const button=event.currentTarget,message=document.querySelector('#login-message');
-      button.disabled=true;message.textContent='Solicitando link de recuperação…';
+      const emailInput=document.querySelector('#login-email');
+      const email=emailInput.value.trim();
+      emailInput.value=email;
+      if(!emailInput.checkValidity()){
+        message.textContent='Informe um endereço de e-mail válido.';
+        emailInput.focus();
+        return;
+      }
+      button.disabled=true;
+      message.textContent='Solicitando link de recuperação…';
       try{
-        const response=await fetch('/api/admin-reset',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:document.querySelector('#login-email').value})});
+        const response=await fetch('/api/admin-reset',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email})});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||'Não foi possível solicitar a recuperação agora.');
-        message.textContent=data.message||'Se a conta existir, enviaremos as instruções para o e-mail autorizado.';
+        message.textContent=`Solicitação encaminhada ao Supabase para ${email}. Se houver uma conta cadastrada com esse endereço, o link será enviado para redefinir a senha.`;
       }catch(error){message.textContent=error.message}finally{button.disabled=false}
     });
   </script>
