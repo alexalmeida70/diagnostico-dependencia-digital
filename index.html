@@ -78,7 +78,7 @@
     .report-progress i{display:block;width:33.333%;height:100%;background:linear-gradient(90deg,#aa7c35,#e5c477);box-shadow:0 0 12px #d0a74e;transition:width .4s cubic-bezier(.2,.8,.2,1)}
     .report-footer{display:flex;justify-content:space-between;margin-top:10px;color:#8e877a;font-size:8px;font-weight:750;letter-spacing:.15em}
     @keyframes portrait-drift{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.075) translateY(-5px)}}
-    @keyframes insight-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes insight-enter{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(4px)}55%{filter:blur(1px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
     @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:26px}.hero-grid>div:first-child{display:flex}.hero h1{max-width:680px;font-size:clamp(42px,6.5vw,58px)}.report-preview{min-height:0;max-width:660px}.report-photo{min-height:260px;flex:auto}}
     @media(max-width:600px){.hero-grid{gap:24px}.hero-grid>div:first-child{display:block}.hero h1{font-size:clamp(36px,10vw,46px)}.report-preview{border-radius:17px}.report-photo{min-height:225px}.report-photo-tag{top:14px;left:14px;max-width:calc(100% - 28px);font-size:8px}.report-photo-copy{right:18px;bottom:16px;left:18px}.report-info{padding:17px 16px 14px}.report-tabs{gap:5px}.report-tab{padding:7px 5px;font-size:9px}.report-description{min-height:104px}}
     @media(prefers-reduced-motion:reduce){.report-photo img{animation:none}}
@@ -149,9 +149,10 @@
         {title:'Seu site gera oportunidades que você consegue acompanhar?',copy:'Descubra como aproximar site, CRM e campanhas para entender melhor de onde vêm as vendas.'}
       ];
       const tabs=[...document.querySelectorAll('.report-tab')],title=document.querySelector('#report-title'),copy=document.querySelector('#report-copy'),counter=document.querySelector('#report-counter'),fill=document.querySelector('#report-progress-fill'),panel=document.querySelector('#report-insight');
-      function showInsight(index){const item=insights[index];if(!item)return;tabs.forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1});title.textContent=item.title;copy.textContent=item.copy;counter.textContent=`0${index+1} / 0${insights.length}`;fill.style.width=`${((index+1)/insights.length)*100}%`;panel.classList.remove('is-changing');void panel.offsetWidth;panel.classList.add('is-changing')}
+      let activeInsight=0,rotationTimer=null;function scheduleRotation(){clearTimeout(rotationTimer);rotationTimer=setTimeout(()=>showInsight((activeInsight+1)%insights.length),7000)}function showInsight(index){const item=insights[index];if(!item)return;activeInsight=index;tabs.forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1});title.textContent=item.title;copy.textContent=item.copy;counter.textContent=`0${index+1} / 0${insights.length}`;fill.style.width=`${((index+1)/insights.length)*100}%`;panel.classList.remove('is-changing');void panel.offsetWidth;panel.classList.add('is-changing');scheduleRotation()}
       tabs.forEach((tab,index)=>tab.addEventListener('click',()=>showInsight(index)));
       tabs.forEach((tab,index)=>tab.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();const next=(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;showInsight(next);tabs[next].focus()}}));
+      scheduleRotation();
     })();
   </script>
 </body>
