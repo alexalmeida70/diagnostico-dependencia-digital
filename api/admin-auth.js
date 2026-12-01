@@ -10,7 +10,6 @@ module.exports = async function handler(req, res) {
   if (typeof email !== 'string' || email.trim().toLowerCase() !== ADMIN_EMAIL || typeof password !== 'string') {
     return respond(res, 401, { error: 'E-mail ou senha inválidos.' });
   }
-  if (password.length < 12) return respond(res, 400, { error: 'Use uma senha forte com pelo menos 12 caracteres.' });
 
   try {
     const response = await fetch(`${settings.base}/auth/v1/token?grant_type=password`, {
