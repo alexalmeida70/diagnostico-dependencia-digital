@@ -12,6 +12,14 @@ LP e dashboard personalizados para o Grupo MR. Produção: https://diagnostico-d
 
 O dashboard é um link privado portador de acesso. Compartilhe somente com pessoas autorizadas.
 
+## Gerenciador administrativo
+
+O painel fica em `/admin.html`. Ele valida a sessão pelo Supabase Auth e consulta os registros por uma função de servidor usando `SUPABASE_SECRET_KEY`; essa chave nunca é enviada ao navegador. O endpoint retorna somente os dados de contato, respostas e resultado, sem o hash do link privado.
+
+O acesso é restrito ao e-mail `maquinaderesultados@proton.me`. Para ativar a conta, no Supabase abra **Authentication → Users → Add user → Send invitation**, informe esse e-mail e configure a URL de redirecionamento para `https://diagnostico-dependencia-digital.maquinaderesultados.com.br/admin.html`. Ao abrir o convite, o painel pede para criar uma senha exclusiva de pelo menos 12 caracteres. Depois do primeiro acesso, é possível alterá-la dentro do painel. A senha `123456` não é aceita.
+
+As sessões usam cookies `HttpOnly`, `Secure` e `SameSite=Strict`; a tabela continua bloqueada para `anon` e `authenticated` no Supabase e só é consultada pelo servidor após validar o e-mail autorizado.
+
 ## Variáveis no Vercel
 
 Configurar em Project Settings → Environment Variables, nos ambientes utilizados:
