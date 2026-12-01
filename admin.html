@@ -101,6 +101,58 @@
       function buildSelectionCell(row){const td=document.createElement('td');td.dataset.label='Selecionar';td.className='selection-cell';const input=document.createElement('input');input.type='checkbox';input.className='row-select';input.dataset.recordId=row.id;input.setAttribute('aria-label',`Selecionar ${row.name||row.email} para sincronização manual`);if(row.crm_sync_status==='synced'){input.disabled=true;input.title='Este diagnóstico já foi sincronizado com o FluentCRM.'}td.append(input);return td}
       function buildCrmCell(row){const td=document.createElement('td');td.dataset.label='CRM';td.className='crm-cell';const mark=document.createElement('span');const status=row.crm_sync_status||'pending';mark.className='crm-mark';mark.dataset.state=status;const titles={pending:'Não sincronizado com o FluentCRM',synced:`Sincronizado com o FluentCRM em ${row.crm_synced_at?fmtDate(row.crm_synced_at):'data não informada'}`,error:`Falha na sincronização: ${row.crm_sync_error||'tente novamente'}`};mark.textContent=status==='synced'?'✓':status==='error'?'!':'○';mark.title=titles[status]||titles.pending;mark.setAttribute('aria-label',mark.title);td.append(mark);return td}
       function buildDeleteButton(row){const button=document.createElement('button');button.type='button';button.className='delete-button';button.dataset.deleteId=row.id;button.textContent='Excluir';button.setAttribute('aria-label',`Excluir diagnóstico de ${row.name||row.email}`);return button}
+      function render(){
+        const body=document.querySelector('#rows');
+        body.replaceChildren();
+        const empty=document.querySelector('#empty-state');
+        empty.hidden=rows.length>0;
+        for(const row of rows){
+          const tr=document.createElement('tr');
+          tr.append(buildSelectionCell(row));
+          tr.append(cell('Data',fmtDate(row.created_at)));
+          const contact=document.createElement('td');
+          contact.dataset.label='Contato';
+          const name=document.createElement('strong');
+          name.className='person';
+          name.textContent=row.name||'—';
+          const email=document.createElement('span');
+          email.className='subline';
+          email.textContent=row.email||'—';
+          contact.append(name,email);
+          tr.append(contact);
+          tr.append(cell('Empresa',row.company));
+          tr.append(cell('Cargo',row.job_title));
+          const result=document.createElement('td');
+          result.dataset.label='Resultado';
+          const score=document.createElement('span');
+          score.className='score';
+          score.textContent=`${Number(row.score)||0}/100 · ${row.score_band||'Sem classificação'}`;
+          result.append(score);
+          tr.append(result);
+          tr.append(buildCrmCell(row));
+          const answers=document.createElement('td');
+          answers.dataset.label='Respostas';
+          answers.append(buildAnswerButton(row));
+          tr.append(answers);
+          const actions=document.createElement('td');
+          actions.dataset.label='Ações';
+          actions.className='actions-cell';
+          actions.append(buildDeleteButton(row));
+          tr.append(actions);
+          body.append(tr);
+        }
+        document.querySelector('#total-count').textContent=String(total??rows.length);
+        document.querySelector('#page-count').textContent=String(page);
+        document.querySelector('#latest-date').textContent=rows.length?fmtDate(rows[0].created_at):'—';
+        document.querySelector('#results-label').textContent=`${total??rows.length} registro${(total??rows.length)===1?'':'s'}`;
+        const lastPage=Math.max(1,Math.ceil((total??rows.length)/25));
+        document.querySelector('#pagination-label').textContent=`Página ${page} de ${lastPage}`;
+        document.querySelector('#previous-page').disabled=page<=1;
+        document.querySelector('#next-page').disabled=page>=lastPage;
+        document.querySelector('#select-page').checked=false;
+        document.querySelector('#select-page').indeterminate=false;
+        updateSelection();
+      }
       async function loadRows(){const params=new URLSearchParams({page:String(page)});if(query)params.set('q',query);document.querySelector('#updated-label').textContent='Carregando os registros…';try{const response=await fetch(`/api/admin-data?${params}`,{credentials:'same-origin',cache:'no-store'});const data=await response.json().catch(()=>({}));if(response.status===401){showLogin('Sua sessão terminou. Entre novamente.');return}if(!response.ok)throw new Error(data.error||'Não foi possível consultar os registros.');rows=data.rows||[];total=data.total;render();showDashboard();document.querySelector('#updated-label').textContent=`Atualizado em ${new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date())}.`;}catch(error){showLogin(error.message)}}
       function selectedIds(){return [...document.querySelectorAll('.row-select:checked')].map(input=>input.dataset.recordId)}
       function updateSelection(){const ids=selectedIds(),button=document.querySelector('#sync-selected'),count=document.querySelector('#selection-count'),all=[...document.querySelectorAll('.row-select:not(:disabled)')],checked=all.filter(input=>input.checked).length,selectAll=document.querySelector('#select-page');count.textContent=String(ids.length);button.disabled=ids.length===0;button.title=ids.length?`Sincronizar manualmente ${ids.length} diagnóstico${ids.length===1?'':'s'} com o FluentCRM`:'Selecione diagnósticos pendentes para sincronizar';selectAll.disabled=all.length===0;selectAll.checked=all.length>0&&checked===all.length;selectAll.indeterminate=checked>0&&checked<all.length}
