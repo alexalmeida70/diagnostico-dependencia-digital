@@ -120,20 +120,17 @@
     .hero-meta .meta-copy span{transition:color .25s ease}
     @media(hover:hover) and (pointer:fine){
       .hero-meta .meta-item:hover{
-        z-index:1;
-        transform:translateY(-4px);
-        border-color:#c89d4f45;
-        background:radial-gradient(ellipse at 50% 0%,#c89d4f18,transparent 72%),linear-gradient(145deg,#ffffff08,#c89d4f06);
-        box-shadow:0 12px 28px #0003,inset 0 1px 0 #ffffff12;
+        background:transparent;
+        box-shadow:none;
       }
       .hero-meta .meta-item:hover .meta-icon{
-        transform:translateY(-2px) scale(1.06);
-        border-color:#d5ad61a8;
-        background:linear-gradient(145deg,#c89d4f38,#c89d4f12);
-        box-shadow:0 0 22px #c89d4f26;
+        transform:scale(1.035);
+        border-color:#d5ad6170;
+        background:linear-gradient(145deg,#c89d4f2b,#c89d4f0c);
+        box-shadow:0 0 12px #c89d4f18;
       }
-      .hero-meta .meta-item:hover .meta-copy b{color:#f0cf86;transform:translateY(-1px)}
-      .hero-meta .meta-item:hover .meta-copy span{color:#d2c6ad}
+      .hero-meta .meta-item:hover .meta-copy b{color:#e3c58a}
+      .hero-meta .meta-item:hover .meta-copy span{color:#bcb3a1}
     }
     @media(max-width:600px){
       .hero-meta .meta-item,.hero-meta .meta-item:not(:first-child){
