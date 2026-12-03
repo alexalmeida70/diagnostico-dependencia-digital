@@ -1,5 +1,5 @@
 const DEFAULT_BOOKING_URL = 'https://maquinaderesultados.com.br/agendamento/';
-const DEFAULT_LOGO_URL = 'https://diagnostico-dependencia-digital.maquinaderesultados.com.br/assets/grupo-mr-horizontal-escuro-500.webp';
+const DEFAULT_LOGO_URL = 'https://diagnostico-dependencia-digital.maquinaderesultados.com.br/assets/grupo-mr-logotipo-a2-paleta-site-fundo-escuro.png';
 const DEFAULT_FOOTER_NOTICE = 'Este diagnóstico é educativo e não substitui uma auditoria técnica. O link é privado; compartilhe somente com quem deve ver as respostas.';
 
 function escapeHtml(value) {
